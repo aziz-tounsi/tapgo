@@ -1,0 +1,15 @@
+/* Local hook for commercial Funky Bird typeface if provided in /public/fonts/
+   Falls back seamlessly to Bagel Fat One & Caprasimo for chunky bulbous retro display titles. */
+@font-face {
+  font-family: 'Funky Bird';
+  src:
+    local('Funky Bird'),
+    local('FunkyBird'),
+    local('Funky Bird Personal Use'),
+    url('/fonts/FunkyBird.woff2') format('woff2'),
+    url('/fonts/FunkyBird.otf') format('opentype'),
+    url('/fonts/FunkyBird.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}

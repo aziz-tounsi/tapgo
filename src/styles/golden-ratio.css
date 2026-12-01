@@ -1,0 +1,68 @@
+/* ==========================================================================
+   TAPGO GOLDEN RATIO (φ = 1.61803398875) & COLOR SYSTEM
+   Strict rule: No pure #ffffff anywhere. All light values use #e6eee5.
+   ========================================================================== */
+:root {
+  /* Mathematical Constants */
+  --phi: 1.61803398875;
+  --phi-sq: 2.61803398875;
+  --phi-inv: 0.61803398875;
+  --phi-minor: 0.38196601125;
+
+  /* Brand & Obsidian Surface Palette */
+  --bg-void: #050505;
+  --bg-obsidian: #0a0b0a;
+  --bg-surface: #111311;
+  --bg-elevated: #171a17;
+
+  /* Strictly #e6eee5 instead of white, #ed018c signature magenta */
+  --mist: #e6eee5;
+  --mist-80: rgba(230, 238, 229, 0.8);
+  --mist-65: rgba(230, 238, 229, 0.65);
+  --mist-45: rgba(230, 238, 229, 0.45);
+  --mist-22: rgba(230, 238, 229, 0.22);
+  --mist-12: rgba(230, 238, 229, 0.12);
+  --mist-06: rgba(230, 238, 229, 0.06);
+
+  --magenta: #ed018c;
+  --magenta-90: rgba(237, 1, 140, 0.9);
+  --magenta-50: rgba(237, 1, 140, 0.5);
+  --magenta-22: rgba(237, 1, 140, 0.22);
+  --magenta-10: rgba(237, 1, 140, 0.1);
+
+  /* Font Families */
+  --font-display: 'Funky Bird', 'Bagel Fat One', 'Caprasimo', sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Golden Ratio Spacing Progression (Fibonacci / φ^n)
+     8px -> 13px -> 21px -> 34px -> 55px -> 89px -> 144px -> 233px */
+  --s-1: 0.5rem;
+  --s-2: 0.8125rem;
+  --s-3: 1.3125rem;
+  --s-4: 2.125rem;
+  --s-5: 3.4375rem;
+  --s-6: 5.5625rem;
+  --s-7: 9rem;
+  --s-8: 14.5625rem;
+
+  /* Responsive Edge Margins & Grid Gutters anchored to φ */
+  --gutter: clamp(13px, 1.3vw, 21px);
+  --page-pad: clamp(16px, 2.125rem, 34px);
+  --golden-split: minmax(0, 38.1966%) minmax(0, 61.8034%);
+
+  /* Modular Type Scale anchored on base * φ^n */
+  --t-micro: clamp(11px, 0.76vw, 13px);
+  --t-small: clamp(13px, 0.95vw, 15.5px);
+  --t-body: clamp(16px, 1.12vw, 18.5px);
+  --t-sub: clamp(20px, 1.44vw, 25px);
+  --t-lead: clamp(24px, 1.85vw, 31px);
+  --t-statement: clamp(30px, 3.25vw, 56px);
+  --t-display: clamp(46px, 8.2vw, 136px);
+  --t-titan: clamp(54px, 11.4vw, 194px);
+
+  /* Text Filters (Raw Propaganda Print Edge) */
+  --text-distort-sm: url(#text-distort-sm);
+  --text-distort-md: url(#text-distort-md);
+  --text-distort-lg: url(#text-distort-lg);
+}
