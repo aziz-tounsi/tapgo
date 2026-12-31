@@ -1,75 +1,41 @@
-import { useState } from 'react';
-import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
+import { MessageSquare } from 'lucide-react';
+import { SITE_COPY } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
-import { AmbientSlabCanvas } from './AmbientSlabCanvas';
 import { BidiText } from './BidiText';
 
+interface BaseOperationsProps {
+  onOpenOrder: (productId?: string) => void;
+}
+
 /**
- * /06 Sousse HQ & Nationwide Delivery Pillars.
+ * Direct Final CTA section ("جاهز؟" / "PRÊT ?"). Replaces the bulky 3-card block removed on mobile.
  */
-export function BaseOperations() {
+export function BaseOperations({ onOpenOrder }: BaseOperationsProps) {
   const { lang } = useLanguage();
-  const [activePillar, setActivePillar] = useState(0);
-  const copy = SITE_COPY.base;
+  const copy = SITE_COPY.finalCta;
 
   return (
-    <section id="base" className="base">
-      <div className="base__bg">
-        <AmbientSlabCanvas mode="base" className="base__canvas" />
-        <div className="base__vignette" />
-      </div>
-
-      <div className="base__inner">
-        <div className="base__top">
-          <span className="meta-index" dir="ltr">
-            /05+
-          </span>
-          <span className="meta-label">
-            <BidiText text={copy.label[lang]} />
-          </span>
-          <h2 className="meta-kicker">
-            <BidiText text={TAPGO_CONTACT.cityRaw[lang]} />
-          </h2>
-        </div>
-
-        <p className="base__headline" data-reveal="split">
-          <BidiText text={copy.headline[lang]} />
+    <section id="ready" className="final-cta">
+      <div className="final-cta__inner">
+        <h2 className="final-cta__heading" data-reveal="split">
+          <BidiText text={copy.heading[lang]} />
+        </h2>
+        <p className="final-cta__line" data-reveal="split">
+          <BidiText text={copy.line[lang]} />
         </p>
-
-        <div className="base__pillars">
-          {copy.pillars.map((pillar, idx) => (
-            <button
-              key={pillar.code}
-              type="button"
-              className={`base__pillar ${activePillar === idx ? 'is-active' : ''}`}
-              onMouseEnter={() => setActivePillar(idx)}
-              onClick={() => setActivePillar(idx)}
-            >
-              <span className="base__pillar-code" dir="ltr">
-                /{pillar.code}
-              </span>
-              <span className="base__pillar-title">
-                <BidiText text={pillar.title[lang]} />
-              </span>
-              <span className="base__pillar-detail">
-                <BidiText text={pillar.detail[lang]} />
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="base__coords">
-          <span dir="ltr">TAPGO</span>
+        <button
+          type="button"
+          className="final-cta__btn"
+          onClick={() => onOpenOrder('a5-double')}
+        >
+          <MessageSquare size={18} />
           <span>
-            <BidiText text={TAPGO_CONTACT.cityRaw[lang]} />
+            <BidiText text={copy.button[lang]} />
           </span>
-          <a href={TAPGO_CONTACT.telHref} dir="ltr">
-            {TAPGO_CONTACT.phoneIntl}
-          </a>
-          <a href={TAPGO_CONTACT.instagramHref} target="_blank" rel="noopener noreferrer" dir="ltr">
-            {TAPGO_CONTACT.instagramHandle}
-          </a>
-        </div>
+        </button>
+        <p className="final-cta__trust">
+          <BidiText text={copy.microTrust[lang]} />
+        </p>
       </div>
     </section>
   );

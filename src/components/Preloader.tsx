@@ -18,7 +18,7 @@ export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
   useEffect(() => {
     let frameId = 0;
     const start = performance.now();
-    const duration = 620;
+    const duration = 560;
 
     const tick = (now: number) => {
       const elapsed = now - start;
@@ -33,8 +33,8 @@ export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
         setTimeout(() => {
           setExiting(true);
           onRevealStart?.();
-          setTimeout(onDone, 440);
-        }, 80);
+          setTimeout(onDone, 420);
+        }, 60);
       }
     };
 
@@ -52,7 +52,6 @@ export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
         <span className="preloader__count" dir="ltr">
           {String(count).padStart(3, '0')}
         </span>
-        <span className="preloader__sub">{SITE_COPY.preloader.sub[lang]}</span>
       </div>
     </div>
   );

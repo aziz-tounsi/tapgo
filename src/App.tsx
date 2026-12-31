@@ -14,7 +14,6 @@ import { ManifestoAndReel } from './components/ManifestoAndReel';
 import { ServicesStack } from './components/ServicesStack';
 import { BaseOperations } from './components/BaseOperations';
 import { Footer } from './components/Footer';
-import { InteractiveSimModal } from './components/InteractiveSimModal';
 import { ProjectBriefDrawer } from './components/ProjectBriefDrawer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -23,7 +22,6 @@ export function App() {
   const { lang } = useLanguage();
   const [preloaderMounted, setPreloaderMounted] = useState(true);
   const [heroReady, setHeroReady] = useState(false);
-  const [simOpen, setSimOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [orderState, setOrderState] = useState<{
     open: boolean;
@@ -31,13 +29,13 @@ export function App() {
     preset: string;
   }>({
     open: false,
-    productId: 'google-stand',
+    productId: 'a5-double',
     preset: '',
   });
   const lenisRef = useRef<Lenis | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const anyOverlayOpen = simOpen || orderState.open || lightboxOpen;
+  const anyOverlayOpen = orderState.open || lightboxOpen;
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -62,7 +60,6 @@ export function App() {
     };
   }, []);
 
-  // Lock background scrolling completely whenever a subpage modal/drawer/lightbox is open
   useEffect(() => {
     const lenis = lenisRef.current;
     if (anyOverlayOpen) {
@@ -88,11 +85,11 @@ export function App() {
       gsap.utils.toArray<HTMLElement>('[data-reveal="split"]').forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 24, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.68,
+            duration: 0.62,
             ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
@@ -107,14 +104,14 @@ export function App() {
       gsap.utils.toArray<HTMLElement>('[data-reveal="bounce-card"]').forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { y: 32, scale: 0.94, opacity: 0 },
+          { y: 28, scale: 0.95, opacity: 0 },
           {
             y: 0,
             scale: 1,
             opacity: 1,
-            duration: 0.72,
-            delay: (idx % 4) * 0.05,
-            ease: 'back.out(1.45)',
+            duration: 0.66,
+            delay: (idx % 4) * 0.04,
+            ease: 'back.out(1.4)',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
@@ -128,12 +125,12 @@ export function App() {
       gsap.utils.toArray<HTMLElement>('[data-reveal="service-word"]').forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { rotateX: 40, y: 30, opacity: 0, transformOrigin: '50% 100%' },
+          { rotateX: 35, y: 26, opacity: 0, transformOrigin: '50% 100%' },
           {
             rotateX: 0,
             y: 0,
             opacity: 1,
-            duration: 0.7,
+            duration: 0.65,
             delay: idx * 0.04,
             ease: 'power3.out',
             clearProps: 'transform',
@@ -155,13 +152,13 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [lang]);
 
-  const openOrder = (productId = 'google-stand', preset = '') => {
+  const openOrder = (productId = 'a5-double', preset = '') => {
     setOrderState({ open: true, productId, preset });
   };
 
   const scrollTop = () => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.1 });
+      lenisRef.current.scrollTo(0, { duration: 1.0 });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -187,17 +184,11 @@ export function App() {
           onOrderSimilar={openOrder}
           onLightboxChange={setLightboxOpen}
         />
-        <ManifestoAndReel onOpenSim={() => setSimOpen(true)} />
+        <ManifestoAndReel />
         <ServicesStack onOpenBrief={openOrder} />
-        <BaseOperations />
+        <BaseOperations onOpenOrder={openOrder} />
         <Footer onOpenBrief={openOrder} onScrollTop={scrollTop} />
       </main>
-
-      <InteractiveSimModal
-        open={simOpen}
-        onClose={() => setSimOpen(false)}
-        onOpenBrief={openOrder}
-      />
 
       <ProjectBriefDrawer
         open={orderState.open}

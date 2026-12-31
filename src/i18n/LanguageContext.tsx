@@ -1,44 +1,44 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export type Lang = 'ar' | 'fr' | 'en';
+export type Lang = 'ar' | 'fr';
 
 interface LanguageContextValue {
   lang: Lang;
   dir: 'rtl' | 'ltr';
   setLang: (lang: Lang) => void;
+  toggleLang: () => void;
 }
 
-const STORAGE_KEY = 'tapgo_lang_v1';
+const STORAGE_KEY = 'tapgo_lang_v2';
 
 function detectInitialLang(): Lang {
-  if (typeof window === 'undefined') return 'fr';
+  if (typeof window === 'undefined') return 'ar';
   const params = new URLSearchParams(window.location.search);
   const q = params.get('lang');
-  if (q === 'ar' || q === 'fr' || q === 'en') return q;
+  if (q === 'ar' || q === 'fr') return q;
 
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'ar' || saved === 'fr' || saved === 'en') return saved;
+    if (saved === 'ar' || saved === 'fr') return saved;
   } catch {
     // Ignore storage access issues
   }
 
   const navLang = (navigator.language || '').toLowerCase();
-  if (navLang.startsWith('ar')) return 'ar';
   if (navLang.startsWith('fr')) return 'fr';
-  return 'en';
+  return 'ar';
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: 'en',
-  dir: 'ltr',
+  lang: 'ar',
+  dir: 'rtl',
   setLang: () => {},
+  toggleLang: () => {},
 });
 
 const DOC_TITLES: Record<Lang, string> = {
-  ar: 'TAPGO | ستاندات وميداليات NFC، تصميم ومواقع — سوسة، تونس',
-  fr: 'TAPGO | Supports & Porte-clés NFC, Design & Web — Sousse, Tunisie',
-  en: 'TAPGO | NFC Stands, Keychains, Design & Web — Sousse, Tunisia',
+  ar: 'TAPGO | ستاند NFC يجيبلك تقييمات 5 نجوم — سوسة',
+  fr: 'TAPGO | Le support NFC qui vous donne des avis 5 étoiles — Sousse',
 };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -60,8 +60,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLangState(next);
   };
 
+  const toggleLang = () => {
+    setLangState((prev) => (prev === 'ar' ? 'fr' : 'ar'));
+  };
+
   return (
-    <LanguageContext.Provider value={{ lang, dir, setLang }}>
+    <LanguageContext.Provider value={{ lang, dir, setLang, toggleLang }}>
       {children}
     </LanguageContext.Provider>
   );

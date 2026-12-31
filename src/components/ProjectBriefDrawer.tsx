@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Phone, MessageSquare, Instagram, X, Copy, Check, Minus, Plus, Truck } from 'lucide-react';
+import { Phone, MessageSquare, X, Minus, Plus } from 'lucide-react';
 import {
-  A5_COMBO_PRESETS,
   DELIVERY_FEE_DT,
+  FREE_DELIVERY_THRESHOLD_DT,
   KEYCHAIN_STYLES,
   ORDER_OPTIONS,
   SITE_COPY,
@@ -26,13 +26,12 @@ export function ProjectBriefDrawer({
   onClose,
 }: ProjectBriefDrawerProps) {
   const { lang } = useLanguage();
-  const [selectedProdId, setSelectedProdId] = useState<string>(initialProductId || 'google-stand');
+  const [selectedProdId, setSelectedProdId] = useState<string>(initialProductId || 'a5-double');
   const [qty, setQty] = useState(1);
   const [variantNote, setVariantNote] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [city, setCity] = useState('');
-  const [needText, setNeedText] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [linkText, setLinkText] = useState('');
 
   const copy = SITE_COPY.drawer;
   const currency = SITE_COPY.catalog.currency[lang];
@@ -57,77 +56,44 @@ export function ProjectBriefDrawer({
     ORDER_OPTIONS.find((o) => o.id === selectedProdId) ?? ORDER_OPTIONS[0];
   const isHardware = selectedOption.priceDt > 0;
   const subtotal = selectedOption.priceDt * qty;
-  const total = subtotal + DELIVERY_FEE_DT;
+  const freeDelivery = isHardware && subtotal >= FREE_DELIVERY_THRESHOLD_DT;
+  const deliveryFee = isHardware ? (freeDelivery ? 0 : DELIVERY_FEE_DT) : 0;
+  const total = subtotal + deliveryFee;
 
   const styleOptions =
     selectedProdId === 'keychain'
       ? KEYCHAIN_STYLES[lang]
       : selectedProdId === 'social-stand'
       ? SOCIAL_STAND_PLATFORMS[lang]
-      : selectedProdId === 'a5-double'
-      ? A5_COMBO_PRESETS[lang]
       : [];
 
   const buildWhatsappMessage = () => {
+    const delivStr = freeDelivery ? '0 DT (Offerte)' : `${DELIVERY_FEE_DT} DT`;
     if (lang === 'ar') {
       return [
-        `سلام TapGo 👋 نحب نعدّي طلبية:`,
-        `المنتج: ${selectedOption.label.ar}`,
-        isHardware ? `الكمية: ${qty}` : null,
-        variantNote ? `الموديل: ${variantNote}` : null,
-        `المحل: ${businessName.trim() || 'غير محدد'}`,
-        `الولاية: ${city.trim() || 'غير محددة'}`,
-        isHardware
-          ? `الحساب: ${subtotal} د.ت + ${DELIVERY_FEE_DT} د.ت توصيل = ${total} د.ت`
-          : null,
-        `ملاحظات: ${needText.trim() || 'نتواصل على واتساب'}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
-    }
-    if (lang === 'fr') {
-      return [
-        `Bonjour TapGo 👋 Nouvelle commande :`,
-        `Produit : ${selectedOption.label.fr}`,
-        isHardware ? `Quantité : ${qty}` : null,
-        variantNote ? `Modèle : ${variantNote}` : null,
-        `Commerce : ${businessName.trim() || 'Non précisé'}`,
-        `Ville : ${city.trim() || 'Non précisée'}`,
-        isHardware
-          ? `Total : ${subtotal} DT + ${DELIVERY_FEE_DT} DT livraison = ${total} DT`
-          : null,
-        `Notes : ${needText.trim() || 'Prêt à finaliser'}`,
+        `طلب جديد TapGo:`,
+        `${selectedOption.label.ar} x${qty}${variantNote ? ` (${variantNote})` : ''}`,
+        `المحل: ${businessName.trim() || '-'}`,
+        `الولاية: ${city.trim() || '-'}`,
+        linkText.trim() ? `الرابط: ${linkText.trim()}` : null,
+        isHardware ? `المجموع: ${total} د.ت (التوصيل: ${freeDelivery ? 'هدية' : '8 د.ت'})` : null,
       ]
         .filter(Boolean)
         .join('\n');
     }
     return [
-      `Hello TapGo 👋 New Order:`,
-      `Product: ${selectedOption.label.en}`,
-      isHardware ? `Quantity: ${qty}` : null,
-      variantNote ? `Style: ${variantNote}` : null,
-      `Business: ${businessName.trim() || 'Not specified'}`,
-      `City: ${city.trim() || 'Not specified'}`,
-      isHardware
-        ? `Total: ${subtotal} DT + ${DELIVERY_FEE_DT} DT delivery = ${total} DT`
-        : null,
-      `Notes: ${needText.trim() || 'Ready to finalize'}`,
+      `Nouvelle commande TapGo :`,
+      `${selectedOption.label.fr} x${qty}${variantNote ? ` (${variantNote})` : ''}`,
+      `Commerce : ${businessName.trim() || '-'}`,
+      `Ville : ${city.trim() || '-'}`,
+      linkText.trim() ? `Lien : ${linkText.trim()}` : null,
+      isHardware ? `Total : ${total} DT (Livraison : ${delivStr})` : null,
     ]
       .filter(Boolean)
       .join('\n');
   };
 
   const whatsappUrl = `${TAPGO_CONTACT.whatsappHref}?text=${encodeURIComponent(buildWhatsappMessage())}`;
-
-  const handleCopyNumber = async () => {
-    try {
-      await navigator.clipboard.writeText(TAPGO_CONTACT.phoneRaw);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
 
   return (
     <div
@@ -145,14 +111,9 @@ export function ProjectBriefDrawer({
         onTouchMove={(e) => e.stopPropagation()}
       >
         <div className="brief-drawer__head">
-          <div>
-            <span className="meta-index">
-              <BidiText text={copy.kicker[lang]} />
-            </span>
-            <h3 className="brief-drawer__title">
-              <BidiText text={copy.title[lang]} />
-            </h3>
-          </div>
+          <h3 className="brief-drawer__title">
+            <BidiText text={copy.title[lang]} />
+          </h3>
           <button
             type="button"
             className="brief-drawer__close"
@@ -163,11 +124,7 @@ export function ProjectBriefDrawer({
           </button>
         </div>
 
-        <p className="brief-drawer__sub">
-          <BidiText text={copy.sub[lang]} />{' '}
-          <strong dir="ltr">{TAPGO_CONTACT.phoneDisplay}</strong>
-        </p>
-
+        {/* 01 Product */}
         <div className="brief-drawer__field">
           <span className="brief-drawer__label">
             <BidiText text={copy.step1[lang]} />
@@ -189,110 +146,109 @@ export function ProjectBriefDrawer({
           </div>
         </div>
 
+        {/* Compact Qty + optional Style */}
         {isHardware && (
           <div className="brief-drawer__row-split">
-            <div className="brief-drawer__field">
-              <span className="brief-drawer__label">
-                <BidiText text={copy.qtyLabel[lang]} />
-              </span>
-              <div className="qty-stepper" dir="ltr">
-                <button
-                  type="button"
-                  className="qty-stepper__btn"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                >
-                  <Minus size={14} />
-                </button>
-                <span className="qty-stepper__val">{qty}</span>
-                <button
-                  type="button"
-                  className="qty-stepper__btn"
-                  onClick={() => setQty((q) => Math.min(50, q + 1))}
-                  aria-label="Increase quantity"
-                >
-                  <Plus size={14} />
-                </button>
-              </div>
+            <div className="qty-stepper" dir="ltr">
+              <button
+                type="button"
+                className="qty-stepper__btn"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                aria-label="Decrease"
+              >
+                <Minus size={14} />
+              </button>
+              <span className="qty-stepper__val">{qty}</span>
+              <button
+                type="button"
+                className="qty-stepper__btn"
+                onClick={() => setQty((q) => Math.min(50, q + 1))}
+                aria-label="Increase"
+              >
+                <Plus size={14} />
+              </button>
             </div>
 
             {styleOptions.length > 0 && (
-              <div className="brief-drawer__field">
-                <span className="brief-drawer__label">
-                  <BidiText text={copy.variantLabel[lang]} />
-                </span>
-                <div className="brief-drawer__chips">
-                  {styleOptions.map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      className={`brief-chip brief-chip--sm ${variantNote === st ? 'is-active' : ''}`}
-                      onClick={() => setVariantNote(st)}
-                    >
-                      <BidiText text={st} />
-                    </button>
-                  ))}
-                </div>
+              <div className="brief-drawer__chips">
+                {styleOptions.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`brief-chip brief-chip--sm ${variantNote === st ? 'is-active' : ''}`}
+                    onClick={() => setVariantNote(st)}
+                  >
+                    {st}
+                  </button>
+                ))}
               </div>
             )}
           </div>
         )}
 
-        <label className="brief-drawer__field">
-          <span className="brief-drawer__label">
-            <BidiText text={copy.step2[lang]} />
-          </span>
-          <input
-            type="text"
-            className="brief-input"
-            placeholder={copy.businessPlaceholder[lang]}
-            value={businessName}
-            onChange={(e) => setBusinessName(e.target.value)}
-          />
-        </label>
+        {/* 02 Shop + 03 City side by side */}
+        <div className="brief-drawer__two-col">
+          <label className="brief-drawer__field">
+            <span className="brief-drawer__label">
+              <BidiText text={copy.step2[lang]} />
+            </span>
+            <input
+              type="text"
+              className="brief-input"
+              placeholder={copy.businessPlaceholder[lang]}
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+            />
+          </label>
 
-        <label className="brief-drawer__field">
-          <span className="brief-drawer__label">
-            <BidiText text={copy.cityLabel[lang]} />
-          </span>
-          <input
-            type="text"
-            className="brief-input"
-            placeholder={copy.cityPlaceholder[lang]}
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-          />
-        </label>
+          <label className="brief-drawer__field">
+            <span className="brief-drawer__label">
+              <BidiText text={copy.step3[lang]} />
+            </span>
+            <input
+              type="text"
+              className="brief-input"
+              placeholder={copy.cityPlaceholder[lang]}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
+          </label>
+        </div>
 
+        {/* 04 Link */}
         <label className="brief-drawer__field">
           <span className="brief-drawer__label">
             <BidiText text={copy.step4[lang]} />
           </span>
-          <textarea
-            rows={2}
-            className="brief-input brief-input--textarea"
+          <input
+            type="text"
+            className="brief-input"
             placeholder={copy.notesPlaceholder[lang]}
-            value={needText}
-            onChange={(e) => setNeedText(e.target.value)}
+            value={linkText}
+            onChange={(e) => setLinkText(e.target.value)}
           />
         </label>
 
+        {/* Compact Summary + Free-from-59 line */}
         {isHardware && (
           <div className="order-summary">
+            <p className="order-summary__rule">
+              <BidiText text={copy.deliveryLine[lang]} />
+            </p>
             <div className="order-summary__line">
               <span>
-                <BidiText text={copy.summaryProduct[lang]} /> (<span dir="ltr">×{qty}</span>)
+                <BidiText text={copy.summaryProduct[lang]} />
               </span>
               <span dir="ltr">
                 {subtotal} {currency}
               </span>
             </div>
             <div className="order-summary__line">
-              <span className="order-summary__deliv">
-                <Truck size={13} /> <BidiText text={copy.summaryDelivery[lang]} />
+              <span>
+                <BidiText text={copy.summaryDelivery[lang]} />
               </span>
-              <span dir="ltr">
-                {DELIVERY_FEE_DT} {currency}
+              <span className={freeDelivery ? 'order-summary__free' : ''} dir={freeDelivery ? undefined : 'ltr'}>
+                {freeDelivery ? <BidiText text={copy.deliveryFree[lang]} /> : `${DELIVERY_FEE_DT} ${currency}`}
               </span>
             </div>
             <div className="order-summary__total">
@@ -315,28 +271,16 @@ export function ProjectBriefDrawer({
           >
             <MessageSquare size={17} />
             <span>
-              <BidiText text={copy.whatsappCta[lang]} /> (<span dir="ltr">{TAPGO_CONTACT.phoneDisplay}</span>)
+              <BidiText text={copy.whatsappCta[lang]} />
             </span>
           </a>
 
-          <div className="brief-drawer__secondary">
-            <a href={TAPGO_CONTACT.telHref} className="brief-btn brief-btn--ghost">
-              <Phone size={15} /> <BidiText text={copy.callBtn[lang]} />
-            </a>
-            <button type="button" className="brief-btn brief-btn--ghost" onClick={handleCopyNumber}>
-              {copied ? <Check size={15} /> : <Copy size={15} />}
-              <BidiText text={copied ? copy.copiedBtn[lang] : copy.copyBtn[lang]} />
-            </button>
-            <a
-              href={TAPGO_CONTACT.instagramHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="brief-btn brief-btn--ghost"
-              dir="ltr"
-            >
-              <Instagram size={15} /> {TAPGO_CONTACT.instagramHandle}
-            </a>
-          </div>
+          <a href={TAPGO_CONTACT.telHref} className="brief-btn brief-btn--ghost">
+            <Phone size={15} />
+            <span>
+              <BidiText text={copy.callBtn[lang]} />
+            </span>
+          </a>
         </div>
       </div>
     </div>

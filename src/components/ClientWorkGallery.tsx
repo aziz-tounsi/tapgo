@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Expand, X, ArrowUpRight, ArrowUpLeft, Hand } from 'lucide-react';
+import { Expand, X, ArrowUpRight, ArrowUpLeft } from 'lucide-react';
 import { PAID_WORKS, SITE_COPY, type PaidWorkItem } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useHoldBounce } from '../hooks/useHoldBounce';
@@ -22,12 +22,12 @@ function WorkCard({
   onSelect: (item: PaidWorkItem) => void;
 }) {
   const { lang } = useLanguage();
-  const { bounceProps, bounceClass, isHolding } = useHoldBounce();
+  const { bounceProps, bounceClass } = useHoldBounce();
 
   return (
     <article
       className={`work-card ${bounceClass}`}
-      style={{ '--bounce-delay': `${(index % 4) * 0.45}s` } as React.CSSProperties}
+      style={{ '--bounce-delay': `${(index % 4) * 0.4}s` } as React.CSSProperties}
       data-reveal="bounce-card"
       {...bounceProps}
     >
@@ -40,7 +40,7 @@ function WorkCard({
         <div className="work-card__media">
           <img
             src={item.image}
-            alt={`${item.client} — ${item.productType[lang]}`}
+            alt={item.client}
             className="work-card__img"
             loading="lazy"
           />
@@ -56,26 +56,14 @@ function WorkCard({
           </div>
 
           <span className="work-card__zoom-icon" aria-hidden="true">
-            <Expand size={16} />
+            <Expand size={15} />
           </span>
-
-          {isHolding && (
-            <span className="work-card__hold-pill" dir="ltr">
-              <Hand size={12} /> HOLD
-            </span>
-          )}
         </div>
 
         <div className="work-card__info">
-          <span className="work-card__sector">
-            <BidiText text={item.sector[lang]} />
-          </span>
           <h4 className="work-card__client" dir="ltr">
             {item.client}
           </h4>
-          <p className="work-card__features">
-            <BidiText text={item.features[lang]} />
-          </p>
         </div>
       </button>
     </article>
@@ -115,9 +103,6 @@ export function ClientWorkGallery({ onOrderSimilar, onLightboxChange }: ClientWo
         <h2 className="meta-label">
           <BidiText text={copy.label[lang]} />
         </h2>
-        <p className="meta-kicker">
-          <BidiText text={copy.kicker[lang]} />
-        </p>
       </div>
 
       <div className="work-section__head">
@@ -130,7 +115,7 @@ export function ClientWorkGallery({ onOrderSimilar, onLightboxChange }: ClientWo
           </p>
         </div>
 
-        <div className="work-filters" role="tablist" aria-label="Filter client installations">
+        <div className="work-filters" role="tablist" aria-label="Filter">
           {(['all', 'a5', 'small'] as FilterMode[]).map((fKey) => (
             <button
               key={fKey}
@@ -199,15 +184,9 @@ export function ClientWorkGallery({ onOrderSimilar, onLightboxChange }: ClientWo
                 </span>
               </div>
 
-              <span className="work-lightbox__sector">
-                <BidiText text={selected.sector[lang]} />
-              </span>
               <h4 className="work-lightbox__client" dir="ltr">
                 {selected.client}
               </h4>
-              <p className="work-lightbox__desc">
-                <BidiText text={selected.features[lang]} />
-              </p>
 
               <button
                 type="button"

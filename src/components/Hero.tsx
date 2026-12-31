@@ -1,8 +1,7 @@
-import { Truck, ArrowDown, MessageSquare } from 'lucide-react';
+import { ArrowDown, MessageSquare } from 'lucide-react';
 import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { HeroCanvas } from './HeroCanvas';
-import { ScotchLink } from './ScotchLink';
 import { BidiText } from './BidiText';
 
 interface HeroProps {
@@ -21,13 +20,12 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
       <div className="hero__inner">
         <div className="hero__center">
           <h1 className="sr-only">
-            {TAPGO_CONTACT.brand} — {copy.scream[lang]}
+            {TAPGO_CONTACT.brand} — {copy.marquee[lang]}
           </h1>
 
           <div className="hero__delivery-pill bounce-pill">
-            <Truck size={14} />
             <span>
-              <BidiText text={copy.deliveryBadge[lang]} />
+              <BidiText text={copy.topBar[lang]} />
             </span>
           </div>
 
@@ -45,7 +43,7 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
           </div>
 
           <p className="hero__scream" data-reveal="hero">
-            <BidiText text={copy.scream[lang]} />
+            <BidiText text={copy.marquee[lang]} />
           </p>
 
           <div className="hero__actions">
@@ -56,9 +54,8 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
               <ArrowDown size={16} />
             </a>
 
-            <ScotchLink
-              as="button"
-              accent
+            <button
+              type="button"
               className="hero__btn hero__btn--ghost"
               onClick={() => onOpenOrder('google-stand')}
             >
@@ -66,7 +63,7 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
               <span>
                 <BidiText text={copy.ctaOrder[lang]} />
               </span>
-            </ScotchLink>
+            </button>
           </div>
         </div>
 
@@ -75,7 +72,7 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
             <BidiText text={copy.scrollCue[lang]} />
           </span>
           <a href={TAPGO_CONTACT.telHref} className="hero__bottom-phone" dir="ltr">
-            {copy.telLabel[lang]} // {TAPGO_CONTACT.phoneDisplay}
+            {TAPGO_CONTACT.phoneDisplay}
           </a>
           <span className="hero__bottom-right" dir="ltr">
             /01

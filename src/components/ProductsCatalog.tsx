@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Check, Sparkles, Truck, ArrowUpRight, ArrowUpLeft, Layers } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ArrowUpRight, ArrowUpLeft } from 'lucide-react';
 import { PRODUCTS, SITE_COPY, type ProductItem } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useHoldBounce } from '../hooks/useHoldBounce';
@@ -20,143 +20,160 @@ function ProductCard({
 }) {
   const { lang, dir } = useLanguage();
   const { bounceProps, bounceClass } = useHoldBounce();
-  const [activeVariantIdx, setActiveVariantIdx] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const pauseUntilRef = useRef(0);
   const copy = SITE_COPY.catalog;
 
-  const variants = product.variants ?? [];
-  const currentVariant = variants[activeVariantIdx];
-  const displayPrimaryImg = currentVariant ? currentVariant.image : product.primaryImage;
-  const displaySecondaryImg =
-    variants.length > 1
-      ? variants[(activeVariantIdx + 1) % variants.length].image
-      : product.secondaryImage;
+  const variants = product.variants;
+  const totalImages = variants.length;
 
+  // Fast automatic image cycling across product photos (staggered per card)
+  useEffect(() => {
+    if (totalImages <= 1) return;
+    const intervalMs = 1550 + index * 120;
+    const id = window.setInterval(() => {
+      if (Date.now() < pauseUntilRef.current) return;
+      setActiveIdx((prev) => (prev + 1) % totalImages);
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [totalImages, index]);
+
+  const currentVariant = variants[activeIdx] ?? variants[0];
   const ArrowIcon = dir === 'rtl' ? ArrowUpLeft : ArrowUpRight;
+
+  const handleSelectVariant = (vIdx: number) => {
+    pauseUntilRef.current = Date.now() + 4500;
+    setActiveIdx(vIdx);
+  };
 
   return (
     <article
-      className={`product-card ${product.featured ? 'product-card--featured' : ''} ${bounceClass}`}
-      style={{ '--stagger': `${index * 0.25}s` } as React.CSSProperties}
+      className={`product-card ${product.featured ? 'product-card--featured' : ''} ${
+        product.mostChosen ? 'product-card--chosen' : ''
+      } ${bounceClass}`}
       data-reveal="bounce-card"
       {...bounceProps}
+      onMouseEnter={() => {
+        if (totalImages > 1) {
+          pauseUntilRef.current = Date.now() + 2500;
+          setActiveIdx((prev) => (prev + 1) % totalImages);
+        }
+      }}
     >
       <div className="product-card__media">
-        <img
-          src={displayPrimaryImg}
-          alt={product.name[lang]}
-          className="product-card__img product-card__img--primary"
-          loading={index === 0 ? 'eager' : 'lazy'}
-        />
-        <img
-          src={displaySecondaryImg}
-          alt=""
-          aria-hidden="true"
-          className="product-card__img product-card__img--secondary"
-          loading="lazy"
-        />
+        {variants.map((v, vIdx) => (
+          <img
+            key={v.id}
+            src={v.image}
+            alt={vIdx === activeIdx ? product.name[lang] : ''}
+            aria-hidden={vIdx !== activeIdx}
+            className={`product-card__img ${vIdx === activeIdx ? 'is-visible' : ''}`}
+            loading={index < 2 && vIdx === 0 ? 'eager' : 'lazy'}
+          />
+        ))}
 
-        <div className="product-card__badges">
-          <span className="product-card__badge product-card__badge--accent">
-            {product.featured && <Sparkles size={12} />}
+        {/* Asymmetric editorial micro-pills inside image */}
+        <div className="product-card__pills">
+          <span className="pill-badge pill-badge--dark">
             <BidiText text={product.badge[lang]} />
           </span>
-          <span className="product-card__badge product-card__badge--shipping">
-            <Truck size={12} />
-            <BidiText text={copy.deliveryPill[lang]} />
-          </span>
+
+          {product.tag && (
+            <span
+              className={`pill-badge ${
+                product.mostChosen ? 'pill-badge--magenta' : 'pill-badge--mist'
+              }`}
+            >
+              <BidiText text={product.tag[lang]} />
+            </span>
+          )}
         </div>
 
-        <div className="product-card__price-float bounce-pill">
-          <span className="product-card__price-num" dir="ltr">
+        {/* Bottom-start editorial index inside photo */}
+        <span className="product-card__img-index" dir="ltr" aria-hidden="true">
+          /{product.code}
+        </span>
+
+        {/* Big Borderless Price Rectangle inside image */}
+        <div
+          className={`price-slab ${product.featured ? 'price-slab--anchor' : ''}`}
+          onClick={() => onOrderProduct(product.id, currentVariant?.label[lang])}
+        >
+          <span className="price-slab__num" dir="ltr">
             {product.priceDt}
           </span>
-          <span className="product-card__price-cur">{copy.currency[lang]}</span>
+          <span className="price-slab__meta">
+            <span className="price-slab__cur">{copy.currency[lang]}</span>
+            {product.freeDelivery && (
+              <span className="price-slab__ship">
+                <BidiText text={copy.freeShipTag[lang]} />
+              </span>
+            )}
+          </span>
         </div>
       </div>
 
-      {variants.length > 0 && (
-        <div className="product-card__variants" aria-label={product.exampleNote[lang]}>
-          <span className="product-card__variants-hint">
-            <Layers size={12} />
-            <BidiText text={product.exampleNote[lang]} />
-          </span>
-          <div className="product-card__variant-pills">
-            {variants.map((v, vIdx) => (
-              <button
-                key={v.id}
-                type="button"
-                className={`variant-pill ${vIdx === activeVariantIdx ? 'is-active' : ''}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveVariantIdx(vIdx);
-                }}
-              >
-                <BidiText text={v.label[lang]} />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Fast variant selector strip */}
+      <div className="product-card__variants">
+        {variants.map((v, vIdx) => (
+          <button
+            key={v.id}
+            type="button"
+            className={`variant-pill ${vIdx === activeIdx ? 'is-active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSelectVariant(vIdx);
+            }}
+          >
+            <BidiText text={v.label[lang]} />
+          </button>
+        ))}
+      </div>
 
       <div className="product-card__body">
-        <div className="product-card__meta">
-          <span className="product-card__code" dir="ltr">
-            /{product.code}
-          </span>
-          <span className="product-card__size">
-            <BidiText text={product.sizeTag[lang]} />
-          </span>
+        <div className="product-card__head">
+          <h3 className="product-card__title">
+            <BidiText text={product.name[lang]} />
+          </h3>
         </div>
 
-        <h3 className="product-card__title">
-          <BidiText text={product.name[lang]} />
-        </h3>
         <p className="product-card__desc">
           <BidiText text={product.shortDesc[lang]} />
         </p>
 
-        <ul className="product-card__specs">
-          {product.specs[lang].map((spec) => (
-            <li key={spec} className="product-card__spec">
-              <Check size={14} className="product-card__check" />
-              <span>
-                <BidiText text={spec} />
-              </span>
-            </li>
-          ))}
-        </ul>
+        {product.bullets[lang].length > 0 && (
+          <ul className="product-card__specs">
+            {product.bullets[lang].map((line) => (
+              <li key={line} className="product-card__spec">
+                <Check size={13} className="product-card__check" />
+                <span>
+                  <BidiText text={line} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-        <div className="product-card__footer">
-          <div className="product-card__price-row">
-            <strong className="product-card__price-inline" dir="ltr">
-              {product.priceDt} {copy.currency[lang]}
-            </strong>
-            <span className="product-card__ship-sub">
-              <BidiText text={copy.deliveryPill[lang]} />
-            </span>
-          </div>
-
-          <button
-            type="button"
-            className="product-card__cta"
-            onClick={() =>
-              onOrderProduct(product.id, currentVariant ? currentVariant.label[lang] : undefined)
-            }
-          >
-            <span>
-              <BidiText text={product.cta[lang]} />
-            </span>
-            <ArrowIcon size={17} />
-          </button>
-        </div>
+        <button
+          type="button"
+          className="product-card__cta"
+          onClick={() => onOrderProduct(product.id, currentVariant?.label[lang])}
+        >
+          <span>
+            <BidiText text={product.cta[lang]} />
+          </span>
+          <ArrowIcon size={17} />
+        </button>
       </div>
     </article>
   );
 }
 
 export function ProductsCatalog({ onOrderProduct }: ProductsCatalogProps) {
-  const { lang } = useLanguage();
+  const { lang, dir } = useLanguage();
   const copy = SITE_COPY.catalog;
+  const bundle = copy.bundle;
+  const ArrowIcon = dir === 'rtl' ? ArrowUpLeft : ArrowUpRight;
 
   return (
     <section id="products" className="catalog-section" aria-label={copy.label[lang]}>
@@ -167,9 +184,6 @@ export function ProductsCatalog({ onOrderProduct }: ProductsCatalogProps) {
         <h2 className="meta-label">
           <BidiText text={copy.label[lang]} />
         </h2>
-        <p className="meta-kicker">
-          <BidiText text={copy.kicker[lang]} />
-        </p>
       </div>
 
       <div className="catalog-section__intro">
@@ -190,6 +204,46 @@ export function ProductsCatalog({ onOrderProduct }: ProductsCatalogProps) {
             onOrderProduct={onOrderProduct}
           />
         ))}
+      </div>
+
+      {/* DUO BUNDLE STRIP (69 DT instead of 78 DT + FREE DELIVERY) */}
+      <div className="bundle-strip" data-reveal="bounce-card">
+        <div className="bundle-strip__left">
+          <div className="bundle-strip__badges">
+            <span className="pill-badge pill-badge--magenta">{bundle.badge[lang]}</span>
+            <span className="pill-badge pill-badge--mist">
+              <BidiText text={bundle.savings[lang]} />
+            </span>
+          </div>
+          <h4 className="bundle-strip__title">
+            <BidiText text={bundle.title[lang]} />
+          </h4>
+          <p className="bundle-strip__note">
+            <BidiText text={bundle.note[lang]} />
+          </p>
+        </div>
+
+        <div className="bundle-strip__right">
+          <div className="bundle-strip__prices">
+            <strong className="bundle-strip__new">
+              <BidiText text={bundle.newPrice[lang]} />
+            </strong>
+            <span className="bundle-strip__old">
+              <BidiText text={bundle.oldPrice[lang]} />
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className="bundle-strip__cta"
+            onClick={() => onOrderProduct('duo-bundle', 'Google + Social')}
+          >
+            <span>
+              <BidiText text={bundle.cta[lang]} />
+            </span>
+            <ArrowIcon size={18} />
+          </button>
+        </div>
       </div>
     </section>
   );

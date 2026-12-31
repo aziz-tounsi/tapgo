@@ -1,11 +1,11 @@
 import { useLanguage } from '../i18n/LanguageContext';
 
 /**
- * Isolates embedded Latin brand names, numbers, prices, and symbols (+, &, -, /)
- * inside Arabic RTL text so the browser Unicode BiDi algorithm never reverses them.
+ * Isolates embedded Latin brand names, numbers, and symbols inside Arabic RTL text
+ * so mixed scripts never reverse without swallowing surrounding spaces.
  */
 const LTR_TOKEN_REGEX =
-  /(\/?[+\-]?\d+(?:[\s.,–\-/:]+\d+)*%?(?:\s*[A-Za-z]+)?|[A-Za-z][A-Za-z0-9]*(?:[\s.+&/:@#–\-]+[A-Za-z0-9%+]+)*[+]?)/g;
+  /(\/?\d+(?:[.,–\-/:]\d+)*\+?(?:\s*[A-Za-z]+)?|[A-Za-z][A-Za-z0-9]*(?:[\s.+&/:@#–\-]+[A-Za-z0-9%]+)*)/g;
 
 export function BidiText({ text }: { text: string }) {
   const { lang } = useLanguage();

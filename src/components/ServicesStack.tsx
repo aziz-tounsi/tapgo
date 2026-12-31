@@ -8,7 +8,7 @@ interface ServicesStackProps {
 }
 
 /**
- * /05 Giant Stacked Services Typography with pointer-tracked halftone radial halo.
+ * /04 Clean Stacked Services Typography — ZERO multi-line eye-clutter subtitles.
  */
 export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
   const { lang } = useLanguage();
@@ -34,7 +34,7 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
         className="services__halo"
         aria-hidden="true"
         style={{
-          background: `radial-gradient(circle 42vw at ${spot.x}% ${spot.y}%, rgba(237, 1, 140, 0.24), rgba(230, 238, 229, 0.08) 38%, rgba(5, 5, 5, 0) 72%)`,
+          background: `radial-gradient(circle 42vw at ${spot.x}% ${spot.y}%, rgba(237, 1, 140, 0.22), rgba(230, 238, 229, 0.06) 38%, rgba(5, 5, 5, 0) 72%)`,
         }}
       />
       <div className="services__halftone-dots" aria-hidden="true" />
@@ -46,17 +46,17 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
         <h2 className="meta-label">
           <BidiText text={copy.label[lang]} />
         </h2>
-        <p className="meta-kicker">
-          <BidiText text={copy.kicker[lang]} />
+        <p className="services__heading">
+          <BidiText text={copy.heading[lang]} />
         </p>
       </div>
 
       <ul className="services__list">
-        {copy.words.map((item, idx) => {
+        {copy.items.map((item, idx) => {
           const isActive = activeIdx === idx;
           return (
             <li
-              key={idx}
+              key={item.id}
               className={`services__item ${isActive ? 'is-active' : ''} ${
                 activeIdx !== null && !isActive ? 'is-dimmed' : ''
               }`}
@@ -66,16 +66,16 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
               <button
                 type="button"
                 className="services__btn"
-                onClick={() => onOpenBrief('custom-bundle', item.word[lang])}
+                onClick={() => onOpenBrief(item.productId, item.title[lang])}
                 data-reveal="service-word"
               >
                 <span className="services__word">
-                  <BidiText text={item.word[lang]} />
+                  <BidiText text={item.title[lang]} />
+                </span>
+                <span className="services__pill">
+                  <BidiText text={item.tag[lang]} />
                 </span>
               </button>
-              <span className="services__sub">
-                <BidiText text={item.sub[lang]} />
-              </span>
             </li>
           );
         })}
