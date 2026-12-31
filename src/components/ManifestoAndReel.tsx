@@ -2,6 +2,7 @@ import { VolumeX, Smartphone } from 'lucide-react';
 import { SITE_COPY } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { AmbientSlabCanvas } from './AmbientSlabCanvas';
+import { BidiText } from './BidiText';
 
 interface ManifestoAndReelProps {
   onOpenSim: () => void;
@@ -20,33 +21,44 @@ export function ManifestoAndReel({ onOpenSim }: ManifestoAndReelProps) {
         <span className="meta-index" dir="ltr">
           {copy.indicator}
         </span>
-        <h2 className="meta-label">{copy.label[lang]}</h2>
-        <p className="meta-kicker">{copy.kicker[lang]}</p>
+        <h2 className="meta-label">
+          <BidiText text={copy.label[lang]} />
+        </h2>
+        <p className="meta-kicker">
+          <BidiText text={copy.kicker[lang]} />
+        </p>
       </div>
 
       <p className="manifesto__statement" data-reveal="split">
-        {copy.statement[lang]}
+        <BidiText text={copy.statement[lang]} />
       </p>
 
       <div className="manifesto__reel">
         <div className="manifesto__reel-meta">
-          <h3 className="manifesto__reel-title">{copy.reelTitle[lang]}</h3>
+          <h3 className="manifesto__reel-title">
+            <BidiText text={copy.reelTitle[lang]} />
+          </h3>
           <p className="manifesto__reel-years" dir="ltr">
             {copy.reelYears[lang]}
           </p>
-          <p className="manifesto__reel-hint">{copy.reelHint[lang]}</p>
+          <p className="manifesto__reel-hint">
+            <BidiText text={copy.reelHint[lang]} />
+          </p>
           <p className="manifesto__video-caption">
             <Smartphone size={15} />
-            <span>{copy.videoCaption[lang]}</span>
+            <span>
+              <BidiText text={copy.videoCaption[lang]} />
+            </span>
           </p>
         </div>
 
         <div className="manifesto__media-split">
-          {/* Already open, looping, muted real-world NFC tap demonstration video */}
           <div className="nfc-video-card" data-reveal="bounce-card">
             <div className="nfc-video-card__badge">
               <VolumeX size={13} />
-              <span>{copy.videoBadge[lang]}</span>
+              <span>
+                <BidiText text={copy.videoBadge[lang]} />
+              </span>
             </div>
             <video
               className="nfc-video-card__player"
@@ -69,10 +81,18 @@ export function ManifestoAndReel({ onOpenSim }: ManifestoAndReelProps) {
             <AmbientSlabCanvas mode="reel" className="manifesto__reel-canvas" />
             <span className="reel-marquee" aria-hidden="true">
               <span className="reel-marquee__track">
-                <span className="reel-marquee__item">{copy.reelCta[lang]}</span>
-                <span className="reel-marquee__item">{copy.reelCta[lang]}</span>
-                <span className="reel-marquee__item">{copy.reelCta[lang]}</span>
-                <span className="reel-marquee__item">{copy.reelCta[lang]}</span>
+                <span className="reel-marquee__item">
+                  <BidiText text={copy.reelCta[lang]} />
+                </span>
+                <span className="reel-marquee__item">
+                  <BidiText text={copy.reelCta[lang]} />
+                </span>
+                <span className="reel-marquee__item">
+                  <BidiText text={copy.reelCta[lang]} />
+                </span>
+                <span className="reel-marquee__item">
+                  <BidiText text={copy.reelCta[lang]} />
+                </span>
               </span>
             </span>
           </button>

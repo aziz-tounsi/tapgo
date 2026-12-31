@@ -10,6 +10,7 @@ import {
   TAPGO_CONTACT,
 } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
+import { BidiText } from './BidiText';
 
 interface ProjectBriefDrawerProps {
   open: boolean;
@@ -73,44 +74,44 @@ export function ProjectBriefDrawer({
         `سلام TapGo 👋 نحب نعدّي طلبية:`,
         `المنتج: ${selectedOption.label.ar}`,
         isHardware ? `الكمية: ${qty}` : null,
-        variantNote ? `الموديل / التفاصيل: ${variantNote}` : null,
-        `الاسم / المحل: ${businessName.trim() || 'غير محدد'}`,
-        `الولاية / العنوان: ${city.trim() || 'غير محدد'}`,
+        variantNote ? `الموديل: ${variantNote}` : null,
+        `المحل: ${businessName.trim() || 'غير محدد'}`,
+        `الولاية: ${city.trim() || 'غير محددة'}`,
         isHardware
           ? `الحساب: ${subtotal} د.ت + ${DELIVERY_FEE_DT} د.ت توصيل = ${total} د.ت`
           : null,
-        `ملاحظات / الروابط: ${needText.trim() || 'نحكيو في التفاصيل على واتساب'}`,
+        `ملاحظات: ${needText.trim() || 'نتواصل على واتساب'}`,
       ]
         .filter(Boolean)
         .join('\n');
     }
     if (lang === 'fr') {
       return [
-        `Bonjour TapGo 👋 Je souhaite commander :`,
+        `Bonjour TapGo 👋 Nouvelle commande :`,
         `Produit : ${selectedOption.label.fr}`,
         isHardware ? `Quantité : ${qty}` : null,
-        variantNote ? `Modèle / Config : ${variantNote}` : null,
-        `Commerce / Nom : ${businessName.trim() || 'Non précisé'}`,
-        `Ville / Adresse : ${city.trim() || 'Non précisée'}`,
+        variantNote ? `Modèle : ${variantNote}` : null,
+        `Commerce : ${businessName.trim() || 'Non précisé'}`,
+        `Ville : ${city.trim() || 'Non précisée'}`,
         isHardware
           ? `Total : ${subtotal} DT + ${DELIVERY_FEE_DT} DT livraison = ${total} DT`
           : null,
-        `Liens / Notes : ${needText.trim() || 'Prêt à finaliser le design'}`,
+        `Notes : ${needText.trim() || 'Prêt à finaliser'}`,
       ]
         .filter(Boolean)
         .join('\n');
     }
     return [
-      `Hello TapGo 👋 New Order Request:`,
+      `Hello TapGo 👋 New Order:`,
       `Product: ${selectedOption.label.en}`,
       isHardware ? `Quantity: ${qty}` : null,
-      variantNote ? `Style / Setup: ${variantNote}` : null,
-      `Business / Name: ${businessName.trim() || 'Not specified'}`,
-      `City / Address: ${city.trim() || 'Not specified'}`,
+      variantNote ? `Style: ${variantNote}` : null,
+      `Business: ${businessName.trim() || 'Not specified'}`,
+      `City: ${city.trim() || 'Not specified'}`,
       isHardware
         ? `Total: ${subtotal} DT + ${DELIVERY_FEE_DT} DT delivery = ${total} DT`
         : null,
-      `Links / Notes: ${needText.trim() || 'Ready to finalize details'}`,
+      `Notes: ${needText.trim() || 'Ready to finalize'}`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -136,11 +137,21 @@ export function ProjectBriefDrawer({
       aria-label={copy.title[lang]}
       onClick={onClose}
     >
-      <div className="brief-drawer" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="brief-drawer"
+        data-lenis-prevent
+        onClick={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+      >
         <div className="brief-drawer__head">
           <div>
-            <span className="meta-index">{copy.kicker[lang]}</span>
-            <h3 className="brief-drawer__title">{copy.title[lang]}</h3>
+            <span className="meta-index">
+              <BidiText text={copy.kicker[lang]} />
+            </span>
+            <h3 className="brief-drawer__title">
+              <BidiText text={copy.title[lang]} />
+            </h3>
           </div>
           <button
             type="button"
@@ -153,11 +164,14 @@ export function ProjectBriefDrawer({
         </div>
 
         <p className="brief-drawer__sub">
-          {copy.sub[lang]} <strong dir="ltr">{TAPGO_CONTACT.phoneDisplay}</strong>.
+          <BidiText text={copy.sub[lang]} />{' '}
+          <strong dir="ltr">{TAPGO_CONTACT.phoneDisplay}</strong>
         </p>
 
         <div className="brief-drawer__field">
-          <span className="brief-drawer__label">{copy.step1[lang]}</span>
+          <span className="brief-drawer__label">
+            <BidiText text={copy.step1[lang]} />
+          </span>
           <div className="brief-drawer__chips">
             {ORDER_OPTIONS.map((opt) => (
               <button
@@ -169,7 +183,7 @@ export function ProjectBriefDrawer({
                   setVariantNote('');
                 }}
               >
-                {opt.label[lang]}
+                <BidiText text={opt.label[lang]} />
               </button>
             ))}
           </div>
@@ -178,7 +192,9 @@ export function ProjectBriefDrawer({
         {isHardware && (
           <div className="brief-drawer__row-split">
             <div className="brief-drawer__field">
-              <span className="brief-drawer__label">{copy.qtyLabel[lang]}</span>
+              <span className="brief-drawer__label">
+                <BidiText text={copy.qtyLabel[lang]} />
+              </span>
               <div className="qty-stepper" dir="ltr">
                 <button
                   type="button"
@@ -202,7 +218,9 @@ export function ProjectBriefDrawer({
 
             {styleOptions.length > 0 && (
               <div className="brief-drawer__field">
-                <span className="brief-drawer__label">{copy.variantLabel[lang]}</span>
+                <span className="brief-drawer__label">
+                  <BidiText text={copy.variantLabel[lang]} />
+                </span>
                 <div className="brief-drawer__chips">
                   {styleOptions.map((st) => (
                     <button
@@ -211,7 +229,7 @@ export function ProjectBriefDrawer({
                       className={`brief-chip brief-chip--sm ${variantNote === st ? 'is-active' : ''}`}
                       onClick={() => setVariantNote(st)}
                     >
-                      {st}
+                      <BidiText text={st} />
                     </button>
                   ))}
                 </div>
@@ -221,7 +239,9 @@ export function ProjectBriefDrawer({
         )}
 
         <label className="brief-drawer__field">
-          <span className="brief-drawer__label">{copy.step2[lang]}</span>
+          <span className="brief-drawer__label">
+            <BidiText text={copy.step2[lang]} />
+          </span>
           <input
             type="text"
             className="brief-input"
@@ -232,7 +252,9 @@ export function ProjectBriefDrawer({
         </label>
 
         <label className="brief-drawer__field">
-          <span className="brief-drawer__label">{copy.cityLabel[lang]}</span>
+          <span className="brief-drawer__label">
+            <BidiText text={copy.cityLabel[lang]} />
+          </span>
           <input
             type="text"
             className="brief-input"
@@ -243,9 +265,11 @@ export function ProjectBriefDrawer({
         </label>
 
         <label className="brief-drawer__field">
-          <span className="brief-drawer__label">{copy.step4[lang]}</span>
+          <span className="brief-drawer__label">
+            <BidiText text={copy.step4[lang]} />
+          </span>
           <textarea
-            rows={3}
+            rows={2}
             className="brief-input brief-input--textarea"
             placeholder={copy.notesPlaceholder[lang]}
             value={needText}
@@ -257,7 +281,7 @@ export function ProjectBriefDrawer({
           <div className="order-summary">
             <div className="order-summary__line">
               <span>
-                {copy.summaryProduct[lang]} (×{qty})
+                <BidiText text={copy.summaryProduct[lang]} /> (<span dir="ltr">×{qty}</span>)
               </span>
               <span dir="ltr">
                 {subtotal} {currency}
@@ -265,14 +289,16 @@ export function ProjectBriefDrawer({
             </div>
             <div className="order-summary__line">
               <span className="order-summary__deliv">
-                <Truck size={13} /> {copy.summaryDelivery[lang]}
+                <Truck size={13} /> <BidiText text={copy.summaryDelivery[lang]} />
               </span>
               <span dir="ltr">
                 {DELIVERY_FEE_DT} {currency}
               </span>
             </div>
             <div className="order-summary__total">
-              <span>{copy.summaryTotal[lang]}</span>
+              <span>
+                <BidiText text={copy.summaryTotal[lang]} />
+              </span>
               <strong dir="ltr">
                 {total} {currency}
               </strong>
@@ -289,23 +315,24 @@ export function ProjectBriefDrawer({
           >
             <MessageSquare size={17} />
             <span>
-              {copy.whatsappCta[lang]} ({TAPGO_CONTACT.phoneDisplay})
+              <BidiText text={copy.whatsappCta[lang]} /> (<span dir="ltr">{TAPGO_CONTACT.phoneDisplay}</span>)
             </span>
           </a>
 
           <div className="brief-drawer__secondary">
             <a href={TAPGO_CONTACT.telHref} className="brief-btn brief-btn--ghost">
-              <Phone size={15} /> {copy.callBtn[lang]}
+              <Phone size={15} /> <BidiText text={copy.callBtn[lang]} />
             </a>
             <button type="button" className="brief-btn brief-btn--ghost" onClick={handleCopyNumber}>
               {copied ? <Check size={15} /> : <Copy size={15} />}
-              {copied ? copy.copiedBtn[lang] : copy.copyBtn[lang]}
+              <BidiText text={copied ? copy.copiedBtn[lang] : copy.copyBtn[lang]} />
             </button>
             <a
               href={TAPGO_CONTACT.instagramHref}
               target="_blank"
               rel="noopener noreferrer"
               className="brief-btn brief-btn--ghost"
+              dir="ltr"
             >
               <Instagram size={15} /> {TAPGO_CONTACT.instagramHandle}
             </a>

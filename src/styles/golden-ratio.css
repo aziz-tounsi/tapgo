@@ -66,15 +66,15 @@
   --text-distort-lg: url(#text-distort-lg);
 }
 
-/* Arabic Core Typography & Sharp Ligature Rendering */
+/* Arabic Core Typography (Cairo Display + Tajawal UI) */
 html[lang='ar'],
 html[dir='rtl'] {
-  --font-display: 'Alexandria', 'IBM Plex Sans Arabic', sans-serif;
-  --font-ui: 'IBM Plex Sans Arabic', 'Alexandria', sans-serif;
-  --font-mono: 'IBM Plex Sans Arabic', 'JetBrains Mono', sans-serif;
+  --font-display: 'Cairo', 'Tajawal', sans-serif;
+  --font-ui: 'Tajawal', 'Cairo', sans-serif;
+  --font-mono: 'Tajawal', 'JetBrains Mono', sans-serif;
   --text-distort-sm: none;
   --text-distort-md: none;
   --text-distort-lg: none;
-  --t-statement: clamp(23px, 2.6vw, 44px);
-  --t-titan: clamp(32px, 7.2vw, 128px);
+  --t-statement: clamp(22px, 2.5vw, 42px);
+  --t-titan: clamp(30px, 6.8vw, 122px);
 }

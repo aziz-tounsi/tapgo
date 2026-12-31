@@ -3,6 +3,7 @@ import { Wifi, X, ArrowUpRight, ArrowUpLeft, Zap } from 'lucide-react';
 import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ScotchLink } from './ScotchLink';
+import { BidiText } from './BidiText';
 
 interface InteractiveSimModalProps {
   open: boolean;
@@ -45,11 +46,21 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
       aria-label={copy.title[lang]}
       onClick={onClose}
     >
-      <div className="sim-modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="sim-modal"
+        data-lenis-prevent
+        onClick={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+      >
         <header className="sim-modal__head">
           <div>
-            <span className="meta-index">{copy.badge[lang]}</span>
-            <h3 className="sim-modal__title">{copy.title[lang]}</h3>
+            <span className="meta-index">
+              <BidiText text={copy.badge[lang]} />
+            </span>
+            <h3 className="sim-modal__title">
+              <BidiText text={copy.title[lang]} />
+            </h3>
           </div>
           <button
             type="button"
@@ -74,8 +85,12 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
                 handleTap();
               }}
             >
-              <span>{m.label[lang]}</span>
-              <small>{m.industryHint[lang]}</small>
+              <span>
+                <BidiText text={m.label[lang]} />
+              </span>
+              <small>
+                <BidiText text={m.industryHint[lang]} />
+              </small>
             </button>
           ))}
         </div>
@@ -93,7 +108,7 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
             </div>
             <div className="sim-card__bottom">
               <span className="sim-card__hint">
-                <Zap size={14} /> {copy.tapPrompt[lang]}
+                <Zap size={14} /> <BidiText text={copy.tapPrompt[lang]} />
               </span>
               <span className="sim-card__chip" dir="ltr">
                 SOUSSE // {TAPGO_CONTACT.phoneIntl}
@@ -103,13 +118,21 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
 
           <div className="sim-output">
             <div className="sim-output__top">
-              <span className="sim-output__badge">{mode.metric[lang]}</span>
-              <span className="sim-output__action">{mode.actionLabel[lang]}</span>
+              <span className="sim-output__badge">
+                <BidiText text={mode.metric[lang]} />
+              </span>
+              <span className="sim-output__action">
+                <BidiText text={mode.actionLabel[lang]} />
+              </span>
             </div>
-            <h4 className="sim-output__headline">{mode.headline[lang]}</h4>
+            <h4 className="sim-output__headline">
+              <BidiText text={mode.headline[lang]} />
+            </h4>
             <ul className="sim-output__list">
               {mode.payload[lang].map((line) => (
-                <li key={line}>{line}</li>
+                <li key={line}>
+                  <BidiText text={line} />
+                </li>
               ))}
             </ul>
             <div className="sim-output__footer">
@@ -127,7 +150,7 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
                   onOpenBrief(targetProd, mode.label[lang]);
                 }}
               >
-                {copy.deployBtn[lang]} <ArrowIcon size={16} />
+                <BidiText text={copy.deployBtn[lang]} /> <ArrowIcon size={16} />
               </ScotchLink>
             </div>
           </div>

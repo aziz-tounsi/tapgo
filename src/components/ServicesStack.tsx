@@ -1,6 +1,7 @@
 import { useState, type PointerEvent } from 'react';
 import { SITE_COPY } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
+import { BidiText } from './BidiText';
 
 interface ServicesStackProps {
   onOpenBrief: (productId?: string, preset?: string) => void;
@@ -39,9 +40,15 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
       <div className="services__halftone-dots" aria-hidden="true" />
 
       <div className="services__top">
-        <span className="meta-index">{copy.indicator}</span>
-        <h2 className="meta-label">{copy.label[lang]}</h2>
-        <p className="meta-kicker">{copy.kicker[lang]}</p>
+        <span className="meta-index" dir="ltr">
+          {copy.indicator}
+        </span>
+        <h2 className="meta-label">
+          <BidiText text={copy.label[lang]} />
+        </h2>
+        <p className="meta-kicker">
+          <BidiText text={copy.kicker[lang]} />
+        </p>
       </div>
 
       <ul className="services__list">
@@ -62,9 +69,13 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
                 onClick={() => onOpenBrief('custom-bundle', item.word[lang])}
                 data-reveal="service-word"
               >
-                <span className="services__word">{item.word[lang]}</span>
+                <span className="services__word">
+                  <BidiText text={item.word[lang]} />
+                </span>
               </button>
-              <span className="services__sub">{item.sub[lang]}</span>
+              <span className="services__sub">
+                <BidiText text={item.sub[lang]} />
+              </span>
             </li>
           );
         })}

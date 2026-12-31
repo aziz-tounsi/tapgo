@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { AmbientSlabCanvas } from './AmbientSlabCanvas';
+import { BidiText } from './BidiText';
 
 /**
  * /06 Sousse HQ & Nationwide Delivery Pillars.
@@ -23,12 +24,16 @@ export function BaseOperations() {
           <span className="meta-index" dir="ltr">
             /05+
           </span>
-          <span className="meta-label">{copy.label[lang]}</span>
-          <h2 className="meta-kicker">{TAPGO_CONTACT.cityRaw[lang]}</h2>
+          <span className="meta-label">
+            <BidiText text={copy.label[lang]} />
+          </span>
+          <h2 className="meta-kicker">
+            <BidiText text={TAPGO_CONTACT.cityRaw[lang]} />
+          </h2>
         </div>
 
         <p className="base__headline" data-reveal="split">
-          {copy.headline[lang]}
+          <BidiText text={copy.headline[lang]} />
         </p>
 
         <div className="base__pillars">
@@ -43,15 +48,21 @@ export function BaseOperations() {
               <span className="base__pillar-code" dir="ltr">
                 /{pillar.code}
               </span>
-              <span className="base__pillar-title">{pillar.title[lang]}</span>
-              <span className="base__pillar-detail">{pillar.detail[lang]}</span>
+              <span className="base__pillar-title">
+                <BidiText text={pillar.title[lang]} />
+              </span>
+              <span className="base__pillar-detail">
+                <BidiText text={pillar.detail[lang]} />
+              </span>
             </button>
           ))}
         </div>
 
         <div className="base__coords">
-          <span>TAPGO</span>
-          <span>{TAPGO_CONTACT.cityRaw[lang]}</span>
+          <span dir="ltr">TAPGO</span>
+          <span>
+            <BidiText text={TAPGO_CONTACT.cityRaw[lang]} />
+          </span>
           <a href={TAPGO_CONTACT.telHref} dir="ltr">
             {TAPGO_CONTACT.phoneIntl}
           </a>

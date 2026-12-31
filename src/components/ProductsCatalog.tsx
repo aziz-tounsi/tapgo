@@ -3,6 +3,7 @@ import { Check, Sparkles, Truck, ArrowUpRight, ArrowUpLeft, Layers } from 'lucid
 import { PRODUCTS, SITE_COPY, type ProductItem } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useHoldBounce } from '../hooks/useHoldBounce';
+import { BidiText } from './BidiText';
 
 interface ProductsCatalogProps {
   onOrderProduct: (productId: string, variantLabel?: string) => void;
@@ -35,11 +36,10 @@ function ProductCard({
   return (
     <article
       className={`product-card ${product.featured ? 'product-card--featured' : ''} ${bounceClass}`}
-      style={{ '--stagger': `${index * 0.28}s` } as React.CSSProperties}
+      style={{ '--stagger': `${index * 0.25}s` } as React.CSSProperties}
       data-reveal="bounce-card"
       {...bounceProps}
     >
-      {/* Xaro-inspired portrait showcase stage with primary + secondary crossfade & corner pills */}
       <div className="product-card__media">
         <img
           src={displayPrimaryImg}
@@ -58,11 +58,11 @@ function ProductCard({
         <div className="product-card__badges">
           <span className="product-card__badge product-card__badge--accent">
             {product.featured && <Sparkles size={12} />}
-            {product.badge[lang]}
+            <BidiText text={product.badge[lang]} />
           </span>
           <span className="product-card__badge product-card__badge--shipping">
             <Truck size={12} />
-            {copy.deliveryPill[lang]}
+            <BidiText text={copy.deliveryPill[lang]} />
           </span>
         </div>
 
@@ -74,12 +74,11 @@ function ProductCard({
         </div>
       </div>
 
-      {/* Interactive model / example switcher (great on mobile & desktop!) */}
       {variants.length > 0 && (
         <div className="product-card__variants" aria-label={product.exampleNote[lang]}>
           <span className="product-card__variants-hint">
             <Layers size={12} />
-            {product.exampleNote[lang]}
+            <BidiText text={product.exampleNote[lang]} />
           </span>
           <div className="product-card__variant-pills">
             {variants.map((v, vIdx) => (
@@ -92,7 +91,7 @@ function ProductCard({
                   setActiveVariantIdx(vIdx);
                 }}
               >
-                {v.label[lang]}
+                <BidiText text={v.label[lang]} />
               </button>
             ))}
           </div>
@@ -101,18 +100,28 @@ function ProductCard({
 
       <div className="product-card__body">
         <div className="product-card__meta">
-          <span className="product-card__code">/{product.code}</span>
-          <span className="product-card__size">{product.sizeTag[lang]}</span>
+          <span className="product-card__code" dir="ltr">
+            /{product.code}
+          </span>
+          <span className="product-card__size">
+            <BidiText text={product.sizeTag[lang]} />
+          </span>
         </div>
 
-        <h3 className="product-card__title">{product.name[lang]}</h3>
-        <p className="product-card__desc">{product.shortDesc[lang]}</p>
+        <h3 className="product-card__title">
+          <BidiText text={product.name[lang]} />
+        </h3>
+        <p className="product-card__desc">
+          <BidiText text={product.shortDesc[lang]} />
+        </p>
 
         <ul className="product-card__specs">
           {product.specs[lang].map((spec) => (
             <li key={spec} className="product-card__spec">
               <Check size={14} className="product-card__check" />
-              <span>{spec}</span>
+              <span>
+                <BidiText text={spec} />
+              </span>
             </li>
           ))}
         </ul>
@@ -122,7 +131,9 @@ function ProductCard({
             <strong className="product-card__price-inline" dir="ltr">
               {product.priceDt} {copy.currency[lang]}
             </strong>
-            <span className="product-card__ship-sub">{copy.deliveryPill[lang]}</span>
+            <span className="product-card__ship-sub">
+              <BidiText text={copy.deliveryPill[lang]} />
+            </span>
           </div>
 
           <button
@@ -132,7 +143,9 @@ function ProductCard({
               onOrderProduct(product.id, currentVariant ? currentVariant.label[lang] : undefined)
             }
           >
-            <span>{product.cta[lang]}</span>
+            <span>
+              <BidiText text={product.cta[lang]} />
+            </span>
             <ArrowIcon size={17} />
           </button>
         </div>
@@ -148,17 +161,23 @@ export function ProductsCatalog({ onOrderProduct }: ProductsCatalogProps) {
   return (
     <section id="products" className="catalog-section" aria-label={copy.label[lang]}>
       <div className="section-top">
-        <span className="meta-index">{copy.indicator}</span>
-        <h2 className="meta-label">{copy.label[lang]}</h2>
-        <p className="meta-kicker">{copy.kicker[lang]}</p>
+        <span className="meta-index" dir="ltr">
+          {copy.indicator}
+        </span>
+        <h2 className="meta-label">
+          <BidiText text={copy.label[lang]} />
+        </h2>
+        <p className="meta-kicker">
+          <BidiText text={copy.kicker[lang]} />
+        </p>
       </div>
 
       <div className="catalog-section__intro">
         <h3 className="catalog-section__heading" data-reveal="split">
-          {copy.heading[lang]}
+          <BidiText text={copy.heading[lang]} />
         </h3>
         <p className="catalog-section__sub" data-reveal="split">
-          {copy.subheading[lang]}
+          <BidiText text={copy.subheading[lang]} />
         </p>
       </div>
 

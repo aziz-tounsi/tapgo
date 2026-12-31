@@ -3,9 +3,11 @@ import { Expand, X, ArrowUpRight, ArrowUpLeft, Hand } from 'lucide-react';
 import { PAID_WORKS, SITE_COPY, type PaidWorkItem } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useHoldBounce } from '../hooks/useHoldBounce';
+import { BidiText } from './BidiText';
 
 interface ClientWorkGalleryProps {
   onOrderSimilar: (productId: string, refClient: string) => void;
+  onLightboxChange?: (open: boolean) => void;
 }
 
 type FilterMode = 'all' | 'a5' | 'small';
@@ -46,7 +48,7 @@ function WorkCard({
 
           <div className="work-card__top-tags">
             <span className="work-card__tag work-card__tag--type">
-              {item.productType[lang]}
+              <BidiText text={item.productType[lang]} />
             </span>
             <span className="work-card__tag work-card__tag--price" dir="ltr">
               {item.priceLabel[lang]}
@@ -58,27 +60,37 @@ function WorkCard({
           </span>
 
           {isHolding && (
-            <span className="work-card__hold-pill">
+            <span className="work-card__hold-pill" dir="ltr">
               <Hand size={12} /> HOLD
             </span>
           )}
         </div>
 
         <div className="work-card__info">
-          <span className="work-card__sector">{item.sector[lang]}</span>
-          <h4 className="work-card__client">{item.client}</h4>
-          <p className="work-card__features">{item.features[lang]}</p>
+          <span className="work-card__sector">
+            <BidiText text={item.sector[lang]} />
+          </span>
+          <h4 className="work-card__client" dir="ltr">
+            {item.client}
+          </h4>
+          <p className="work-card__features">
+            <BidiText text={item.features[lang]} />
+          </p>
         </div>
       </button>
     </article>
   );
 }
 
-export function ClientWorkGallery({ onOrderSimilar }: ClientWorkGalleryProps) {
+export function ClientWorkGallery({ onOrderSimilar, onLightboxChange }: ClientWorkGalleryProps) {
   const { lang, dir } = useLanguage();
   const [filter, setFilter] = useState<FilterMode>('all');
   const [selected, setSelected] = useState<PaidWorkItem | null>(null);
   const copy = SITE_COPY.work;
+
+  useEffect(() => {
+    onLightboxChange?.(selected !== null);
+  }, [selected, onLightboxChange]);
 
   useEffect(() => {
     if (!selected) return;
@@ -97,18 +109,24 @@ export function ClientWorkGallery({ onOrderSimilar }: ClientWorkGalleryProps) {
   return (
     <section id="work" className="work-section" aria-label={copy.label[lang]}>
       <div className="section-top">
-        <span className="meta-index">{copy.indicator}</span>
-        <h2 className="meta-label">{copy.label[lang]}</h2>
-        <p className="meta-kicker">{copy.kicker[lang]}</p>
+        <span className="meta-index" dir="ltr">
+          {copy.indicator}
+        </span>
+        <h2 className="meta-label">
+          <BidiText text={copy.label[lang]} />
+        </h2>
+        <p className="meta-kicker">
+          <BidiText text={copy.kicker[lang]} />
+        </p>
       </div>
 
       <div className="work-section__head">
         <div className="work-section__titles">
           <h3 className="work-section__heading" data-reveal="split">
-            {copy.heading[lang]}
+            <BidiText text={copy.heading[lang]} />
           </h3>
           <p className="work-section__sub" data-reveal="split">
-            {copy.subheading[lang]}
+            <BidiText text={copy.subheading[lang]} />
           </p>
         </div>
 
@@ -122,7 +140,7 @@ export function ClientWorkGallery({ onOrderSimilar }: ClientWorkGalleryProps) {
               className={`work-filter-btn ${filter === fKey ? 'is-active' : ''}`}
               onClick={() => setFilter(fKey)}
             >
-              {copy.filters[fKey][lang]}
+              <BidiText text={copy.filters[fKey][lang]} />
             </button>
           ))}
         </div>
@@ -147,7 +165,13 @@ export function ClientWorkGallery({ onOrderSimilar }: ClientWorkGalleryProps) {
           aria-label={selected.client}
           onClick={() => setSelected(null)}
         >
-          <div className="work-lightbox" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="work-lightbox"
+            data-lenis-prevent
+            onClick={(e) => e.stopPropagation()}
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               className="work-lightbox__close"
@@ -168,16 +192,22 @@ export function ClientWorkGallery({ onOrderSimilar }: ClientWorkGalleryProps) {
             <div className="work-lightbox__body">
               <div className="work-lightbox__tags">
                 <span className="work-card__tag work-card__tag--type">
-                  {selected.productType[lang]}
+                  <BidiText text={selected.productType[lang]} />
                 </span>
                 <span className="work-card__tag work-card__tag--price" dir="ltr">
                   {selected.priceLabel[lang]}
                 </span>
               </div>
 
-              <span className="work-lightbox__sector">{selected.sector[lang]}</span>
-              <h4 className="work-lightbox__client">{selected.client}</h4>
-              <p className="work-lightbox__desc">{selected.features[lang]}</p>
+              <span className="work-lightbox__sector">
+                <BidiText text={selected.sector[lang]} />
+              </span>
+              <h4 className="work-lightbox__client" dir="ltr">
+                {selected.client}
+              </h4>
+              <p className="work-lightbox__desc">
+                <BidiText text={selected.features[lang]} />
+              </p>
 
               <button
                 type="button"
@@ -189,7 +219,9 @@ export function ClientWorkGallery({ onOrderSimilar }: ClientWorkGalleryProps) {
                   onOrderSimilar(prodId, clientRef);
                 }}
               >
-                <span>{copy.orderSimilar[lang]}</span>
+                <span>
+                  <BidiText text={copy.orderSimilar[lang]} />
+                </span>
                 <ArrowIcon size={17} />
               </button>
             </div>

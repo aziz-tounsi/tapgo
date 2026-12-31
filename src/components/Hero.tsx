@@ -3,6 +3,7 @@ import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
 import { useLanguage } from '../i18n/LanguageContext';
 import { HeroCanvas } from './HeroCanvas';
 import { ScotchLink } from './ScotchLink';
+import { BidiText } from './BidiText';
 
 interface HeroProps {
   ready: boolean;
@@ -18,19 +19,16 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
       <HeroCanvas />
 
       <div className="hero__inner">
-        <div className="hero__meta-strip">
-          <p className="hero__info-line">{copy.infoTop[lang]}</p>
-          <p className="hero__info-line hero__info-line--muted">{copy.infoBottom[lang]}</p>
-        </div>
-
         <div className="hero__center">
           <h1 className="sr-only">
-            {TAPGO_CONTACT.brand} — {copy.infoTop[lang]}
+            {TAPGO_CONTACT.brand} — {copy.scream[lang]}
           </h1>
 
           <div className="hero__delivery-pill bounce-pill">
             <Truck size={14} />
-            <span>{copy.deliveryBadge[lang]}</span>
+            <span>
+              <BidiText text={copy.deliveryBadge[lang]} />
+            </span>
           </div>
 
           <div className="hero__wordmark-wrap" aria-hidden="true">
@@ -47,12 +45,14 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
           </div>
 
           <p className="hero__scream" data-reveal="hero">
-            {copy.scream[lang]}
+            <BidiText text={copy.scream[lang]} />
           </p>
 
           <div className="hero__actions">
             <a href="#products" className="hero__btn hero__btn--primary">
-              <span>{copy.ctaProducts[lang]}</span>
+              <span>
+                <BidiText text={copy.ctaProducts[lang]} />
+              </span>
               <ArrowDown size={16} />
             </a>
 
@@ -60,16 +60,20 @@ export function Hero({ ready, onOpenOrder }: HeroProps) {
               as="button"
               accent
               className="hero__btn hero__btn--ghost"
-              onClick={() => onOpenOrder('a5-double')}
+              onClick={() => onOpenOrder('google-stand')}
             >
               <MessageSquare size={15} />
-              <span>{copy.ctaOrder[lang]}</span>
+              <span>
+                <BidiText text={copy.ctaOrder[lang]} />
+              </span>
             </ScotchLink>
           </div>
         </div>
 
         <div className="hero__bottom">
-          <span className="hero__bottom-left">{copy.scrollCue[lang]}</span>
+          <span className="hero__bottom-left">
+            <BidiText text={copy.scrollCue[lang]} />
+          </span>
           <a href={TAPGO_CONTACT.telHref} className="hero__bottom-phone" dir="ltr">
             {copy.telLabel[lang]} // {TAPGO_CONTACT.phoneDisplay}
           </a>

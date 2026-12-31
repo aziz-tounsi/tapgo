@@ -1,6 +1,7 @@
 import { ShoppingBag } from 'lucide-react';
 import { SITE_COPY } from '../data/tapgoContent';
 import { useLanguage, type Lang } from '../i18n/LanguageContext';
+import { BidiText } from './BidiText';
 
 interface NavbarProps {
   onOpenOrder: (productId?: string) => void;
@@ -28,19 +29,19 @@ export function Navbar({ onOpenOrder }: NavbarProps) {
 
         <nav className="site-nav__links" aria-label="Primary navigation">
           <a href="#products" className="site-nav__link">
-            {SITE_COPY.nav.products[lang]}
+            <BidiText text={SITE_COPY.nav.products[lang]} />
           </a>
           <a href="#work" className="site-nav__link">
-            {SITE_COPY.nav.work[lang]}
+            <BidiText text={SITE_COPY.nav.work[lang]} />
           </a>
           <a href="#delivery" className="site-nav__link">
-            {SITE_COPY.nav.delivery[lang]}
+            <BidiText text={SITE_COPY.nav.delivery[lang]} />
           </a>
           <a href="#demo" className="site-nav__link">
-            {SITE_COPY.nav.demo[lang]}
+            <BidiText text={SITE_COPY.nav.demo[lang]} />
           </a>
           <a href="#services" className="site-nav__link">
-            {SITE_COPY.nav.services[lang]}
+            <BidiText text={SITE_COPY.nav.services[lang]} />
           </a>
         </nav>
 
@@ -64,10 +65,12 @@ export function Navbar({ onOpenOrder }: NavbarProps) {
           <button
             type="button"
             className="site-nav__order-btn"
-            onClick={() => onOpenOrder('a5-double')}
+            onClick={() => onOpenOrder('google-stand')}
           >
             <ShoppingBag size={15} />
-            <span>{SITE_COPY.nav.order[lang]}</span>
+            <span>
+              <BidiText text={SITE_COPY.nav.order[lang]} />
+            </span>
           </button>
         </div>
       </div>

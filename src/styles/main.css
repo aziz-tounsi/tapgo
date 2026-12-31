@@ -8,6 +8,14 @@
 *::after {
   box-sizing: border-box;
   border: 0 solid transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html {
@@ -28,6 +36,23 @@ body {
   line-height: 1.55;
   overflow-x: clip;
   overscroll-behavior: none;
+}
+
+html.is-scroll-locked,
+body.is-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+html.is-scroll-locked .main-flow {
+  pointer-events: none;
+  touch-action: none;
+}
+
+.bidi-ltr,
+[dir='ltr'] {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 ::selection {
@@ -665,11 +690,11 @@ p {
 
 @media (max-width: 540px) {
   .hero__actions {
-    flex-direction: column;
-    max-width: 340px;
+    gap: 0.55rem;
   }
   .hero__btn {
-    width: 100%;
+    padding: 0.72rem 1rem;
+    font-size: 13px;
   }
 }
 
@@ -1429,6 +1454,9 @@ p {
   width: min(860px, 100%);
   max-height: 90svh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background-color: var(--bg-obsidian);
   border: 1px solid var(--magenta-50);
   border-radius: 14px;
@@ -2274,6 +2302,8 @@ p {
   align-items: center;
   justify-content: center;
   padding: var(--s-2);
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 
 .drawer-backdrop {
@@ -2285,6 +2315,9 @@ p {
   width: min(920px, 100%);
   max-height: 92svh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background-color: var(--bg-obsidian);
   border: 1px solid var(--mist-22);
   border-radius: 14px;
@@ -2510,6 +2543,9 @@ p {
   width: min(540px, 100%);
   height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   background-color: var(--bg-obsidian);
   border-left: 1px solid var(--mist-22);
   padding: var(--s-3) var(--s-3) var(--s-4);

@@ -24,17 +24,20 @@ export function App() {
   const [preloaderMounted, setPreloaderMounted] = useState(true);
   const [heroReady, setHeroReady] = useState(false);
   const [simOpen, setSimOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [orderState, setOrderState] = useState<{
     open: boolean;
     productId: string;
     preset: string;
   }>({
     open: false,
-    productId: 'a5-double',
+    productId: 'google-stand',
     preset: '',
   });
   const lenisRef = useRef<Lenis | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const anyOverlayOpen = simOpen || orderState.open || lightboxOpen;
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -59,6 +62,25 @@ export function App() {
     };
   }, []);
 
+  // Lock background scrolling completely whenever a subpage modal/drawer/lightbox is open
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (anyOverlayOpen) {
+      lenis?.stop();
+      document.documentElement.classList.add('is-scroll-locked');
+      document.body.classList.add('is-scroll-locked');
+    } else {
+      document.documentElement.classList.remove('is-scroll-locked');
+      document.body.classList.remove('is-scroll-locked');
+      lenis?.start();
+    }
+    return () => {
+      document.documentElement.classList.remove('is-scroll-locked');
+      document.body.classList.remove('is-scroll-locked');
+      lenis?.start();
+    };
+  }, [anyOverlayOpen]);
+
   useEffect(() => {
     if (!heroReady || !rootRef.current) return;
 
@@ -66,11 +88,11 @@ export function App() {
       gsap.utils.toArray<HTMLElement>('[data-reveal="split"]').forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 28, opacity: 0 },
+          { y: 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.72,
+            duration: 0.68,
             ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
@@ -85,13 +107,13 @@ export function App() {
       gsap.utils.toArray<HTMLElement>('[data-reveal="bounce-card"]').forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { y: 36, scale: 0.94, opacity: 0 },
+          { y: 32, scale: 0.94, opacity: 0 },
           {
             y: 0,
             scale: 1,
             opacity: 1,
-            duration: 0.75,
-            delay: (idx % 4) * 0.06,
+            duration: 0.72,
+            delay: (idx % 4) * 0.05,
             ease: 'back.out(1.45)',
             clearProps: 'transform',
             scrollTrigger: {
@@ -106,12 +128,12 @@ export function App() {
       gsap.utils.toArray<HTMLElement>('[data-reveal="service-word"]').forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { rotateX: 45, y: 34, opacity: 0, transformOrigin: '50% 100%' },
+          { rotateX: 40, y: 30, opacity: 0, transformOrigin: '50% 100%' },
           {
             rotateX: 0,
             y: 0,
             opacity: 1,
-            duration: 0.72,
+            duration: 0.7,
             delay: idx * 0.04,
             ease: 'power3.out',
             clearProps: 'transform',
@@ -133,7 +155,7 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [lang]);
 
-  const openOrder = (productId = 'a5-double', preset = '') => {
+  const openOrder = (productId = 'google-stand', preset = '') => {
     setOrderState({ open: true, productId, preset });
   };
 
@@ -161,7 +183,10 @@ export function App() {
         <Hero ready={heroReady} onOpenOrder={openOrder} />
         <DeliveryBanner />
         <ProductsCatalog onOrderProduct={openOrder} />
-        <ClientWorkGallery onOrderSimilar={openOrder} />
+        <ClientWorkGallery
+          onOrderSimilar={openOrder}
+          onLightboxChange={setLightboxOpen}
+        />
         <ManifestoAndReel onOpenSim={() => setSimOpen(true)} />
         <ServicesStack onOpenBrief={openOrder} />
         <BaseOperations />
