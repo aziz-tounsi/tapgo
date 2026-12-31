@@ -1,33 +1,45 @@
 import { useEffect, useState } from 'react';
-import { Phone, MessageSquare, Instagram, X, Copy, Check } from 'lucide-react';
-import { TAPGO_CONTACT } from '../data/tapgoContent';
+import { Phone, MessageSquare, Instagram, X, Copy, Check, Minus, Plus, Truck } from 'lucide-react';
+import {
+  A5_COMBO_PRESETS,
+  DELIVERY_FEE_DT,
+  KEYCHAIN_STYLES,
+  ORDER_OPTIONS,
+  SITE_COPY,
+  SOCIAL_STAND_PLATFORMS,
+  TAPGO_CONTACT,
+} from '../data/tapgoContent';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ProjectBriefDrawerProps {
   open: boolean;
-  initialScope: string;
+  initialProductId: string;
+  initialPreset: string;
   onClose: () => void;
 }
 
-const QUICK_SCOPES = [
-  'NFC SMART CARDS',
-  'BRAND & DESIGN',
-  'WEBSITE / PLATFORM',
-  'CONTENT & MOTION',
-  'CUSTOM — LET ME EXPLAIN',
-];
-
-/**
- * Direct zero-fluff B2B Project Brief Drawer dispatching straight to WhatsApp (+216 55 843 441), Phone, or IG.
- */
-export function ProjectBriefDrawer({ open, initialScope, onClose }: ProjectBriefDrawerProps) {
-  const [selectedScope, setSelectedScope] = useState(initialScope || QUICK_SCOPES[0]);
+export function ProjectBriefDrawer({
+  open,
+  initialProductId,
+  initialPreset,
+  onClose,
+}: ProjectBriefDrawerProps) {
+  const { lang } = useLanguage();
+  const [selectedProdId, setSelectedProdId] = useState<string>(initialProductId || 'google-stand');
+  const [qty, setQty] = useState(1);
+  const [variantNote, setVariantNote] = useState('');
   const [businessName, setBusinessName] = useState('');
+  const [city, setCity] = useState('');
   const [needText, setNeedText] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const copy = SITE_COPY.drawer;
+  const currency = SITE_COPY.catalog.currency[lang];
+
   useEffect(() => {
-    if (initialScope) setSelectedScope(initialScope);
-  }, [initialScope]);
+    if (initialProductId) setSelectedProdId(initialProductId);
+    if (initialPreset) setVariantNote(initialPreset);
+  }, [initialProductId, initialPreset]);
 
   useEffect(() => {
     if (!open) return;
@@ -40,14 +52,71 @@ export function ProjectBriefDrawer({ open, initialScope, onClose }: ProjectBrief
 
   if (!open) return null;
 
-  const builtMessage = [
-    `TAPGO B2B BRIEF`,
-    `Business: ${businessName.trim() || 'Not specified yet'}`,
-    `Target: ${selectedScope}`,
-    `Need: ${needText.trim() || 'Ready to discuss scope & timeline.'}`,
-  ].join('\n');
+  const selectedOption =
+    ORDER_OPTIONS.find((o) => o.id === selectedProdId) ?? ORDER_OPTIONS[0];
+  const isHardware = selectedOption.priceDt > 0;
+  const subtotal = selectedOption.priceDt * qty;
+  const total = subtotal + DELIVERY_FEE_DT;
 
-  const whatsappUrl = `${TAPGO_CONTACT.whatsappHref}?text=${encodeURIComponent(builtMessage)}`;
+  const styleOptions =
+    selectedProdId === 'keychain'
+      ? KEYCHAIN_STYLES[lang]
+      : selectedProdId === 'social-stand'
+      ? SOCIAL_STAND_PLATFORMS[lang]
+      : selectedProdId === 'a5-double'
+      ? A5_COMBO_PRESETS[lang]
+      : [];
+
+  const buildWhatsappMessage = () => {
+    if (lang === 'ar') {
+      return [
+        `سلام TapGo 👋 نحب نعدّي طلبية:`,
+        `المنتج: ${selectedOption.label.ar}`,
+        isHardware ? `الكمية: ${qty}` : null,
+        variantNote ? `الموديل / التفاصيل: ${variantNote}` : null,
+        `الاسم / المحل: ${businessName.trim() || 'غير محدد'}`,
+        `الولاية / العنوان: ${city.trim() || 'غير محدد'}`,
+        isHardware
+          ? `الحساب: ${subtotal} د.ت + ${DELIVERY_FEE_DT} د.ت توصيل = ${total} د.ت`
+          : null,
+        `ملاحظات / الروابط: ${needText.trim() || 'نحكيو في التفاصيل على واتساب'}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    if (lang === 'fr') {
+      return [
+        `Bonjour TapGo 👋 Je souhaite commander :`,
+        `Produit : ${selectedOption.label.fr}`,
+        isHardware ? `Quantité : ${qty}` : null,
+        variantNote ? `Modèle / Config : ${variantNote}` : null,
+        `Commerce / Nom : ${businessName.trim() || 'Non précisé'}`,
+        `Ville / Adresse : ${city.trim() || 'Non précisée'}`,
+        isHardware
+          ? `Total : ${subtotal} DT + ${DELIVERY_FEE_DT} DT livraison = ${total} DT`
+          : null,
+        `Liens / Notes : ${needText.trim() || 'Prêt à finaliser le design'}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    return [
+      `Hello TapGo 👋 New Order Request:`,
+      `Product: ${selectedOption.label.en}`,
+      isHardware ? `Quantity: ${qty}` : null,
+      variantNote ? `Style / Setup: ${variantNote}` : null,
+      `Business / Name: ${businessName.trim() || 'Not specified'}`,
+      `City / Address: ${city.trim() || 'Not specified'}`,
+      isHardware
+        ? `Total: ${subtotal} DT + ${DELIVERY_FEE_DT} DT delivery = ${total} DT`
+        : null,
+      `Links / Notes: ${needText.trim() || 'Ready to finalize details'}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  };
+
+  const whatsappUrl = `${TAPGO_CONTACT.whatsappHref}?text=${encodeURIComponent(buildWhatsappMessage())}`;
 
   const handleCopyNumber = async () => {
     try {
@@ -55,65 +124,161 @@ export function ProjectBriefDrawer({ open, initialScope, onClose }: ProjectBrief
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Ignore clipboard failures in restricted environments
+      // Ignore clipboard failures
     }
   };
 
   return (
-    <div className="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Start a project with TapGo">
-      <div className="brief-drawer">
+    <div
+      className="drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.title[lang]}
+      onClick={onClose}
+    >
+      <div className="brief-drawer" onClick={(e) => e.stopPropagation()}>
         <div className="brief-drawer__head">
           <div>
-            <span className="meta-index">SOUSSE, TN // DIRECT DISPATCH</span>
-            <h3 className="brief-drawer__title">WHAT ARE WE BUILDING?</h3>
+            <span className="meta-index">{copy.kicker[lang]}</span>
+            <h3 className="brief-drawer__title">{copy.title[lang]}</h3>
           </div>
-          <button type="button" className="brief-drawer__close" onClick={onClose} aria-label="Close brief">
+          <button
+            type="button"
+            className="brief-drawer__close"
+            onClick={onClose}
+            aria-label={SITE_COPY.work.closeModal[lang]}
+          >
             <X size={20} />
           </button>
         </div>
 
         <p className="brief-drawer__sub">
-          No forms that go into a black hole. Pick a weapon or describe anything you need — hit WhatsApp or call{' '}
-          <strong>{TAPGO_CONTACT.phoneDisplay}</strong> directly.
+          {copy.sub[lang]} <strong dir="ltr">{TAPGO_CONTACT.phoneDisplay}</strong>.
         </p>
 
         <div className="brief-drawer__field">
-          <span className="brief-drawer__label">01 / STARTING POINT</span>
+          <span className="brief-drawer__label">{copy.step1[lang]}</span>
           <div className="brief-drawer__chips">
-            {QUICK_SCOPES.map((scope) => (
+            {ORDER_OPTIONS.map((opt) => (
               <button
-                key={scope}
+                key={opt.id}
                 type="button"
-                className={`brief-chip ${selectedScope === scope ? 'is-active' : ''}`}
-                onClick={() => setSelectedScope(scope)}
+                className={`brief-chip ${selectedProdId === opt.id ? 'is-active' : ''}`}
+                onClick={() => {
+                  setSelectedProdId(opt.id);
+                  setVariantNote('');
+                }}
               >
-                {scope}
+                {opt.label[lang]}
               </button>
             ))}
           </div>
         </div>
 
+        {isHardware && (
+          <div className="brief-drawer__row-split">
+            <div className="brief-drawer__field">
+              <span className="brief-drawer__label">{copy.qtyLabel[lang]}</span>
+              <div className="qty-stepper" dir="ltr">
+                <button
+                  type="button"
+                  className="qty-stepper__btn"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="qty-stepper__val">{qty}</span>
+                <button
+                  type="button"
+                  className="qty-stepper__btn"
+                  onClick={() => setQty((q) => Math.min(50, q + 1))}
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+
+            {styleOptions.length > 0 && (
+              <div className="brief-drawer__field">
+                <span className="brief-drawer__label">{copy.variantLabel[lang]}</span>
+                <div className="brief-drawer__chips">
+                  {styleOptions.map((st) => (
+                    <button
+                      key={st}
+                      type="button"
+                      className={`brief-chip brief-chip--sm ${variantNote === st ? 'is-active' : ''}`}
+                      onClick={() => setVariantNote(st)}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         <label className="brief-drawer__field">
-          <span className="brief-drawer__label">02 / YOUR BUSINESS NAME</span>
+          <span className="brief-drawer__label">{copy.step2[lang]}</span>
           <input
             type="text"
             className="brief-input"
-            placeholder="Company, brand, or project name"
+            placeholder={copy.businessPlaceholder[lang]}
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
           />
         </label>
 
         <label className="brief-drawer__field">
-          <span className="brief-drawer__label">03 / DESCRIBE THE TARGET (ANY NICHE, ANY SCALE)</span>
+          <span className="brief-drawer__label">{copy.cityLabel[lang]}</span>
+          <input
+            type="text"
+            className="brief-input"
+            placeholder={copy.cityPlaceholder[lang]}
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+          />
+        </label>
+
+        <label className="brief-drawer__field">
+          <span className="brief-drawer__label">{copy.step4[lang]}</span>
           <textarea
-            rows={4}
+            rows={3}
             className="brief-input brief-input--textarea"
-            placeholder="NFC cards for our team, full brand overhaul, custom booking portal, automated system — tell us what you want."
+            placeholder={copy.notesPlaceholder[lang]}
             value={needText}
             onChange={(e) => setNeedText(e.target.value)}
           />
         </label>
+
+        {isHardware && (
+          <div className="order-summary">
+            <div className="order-summary__line">
+              <span>
+                {copy.summaryProduct[lang]} (×{qty})
+              </span>
+              <span dir="ltr">
+                {subtotal} {currency}
+              </span>
+            </div>
+            <div className="order-summary__line">
+              <span className="order-summary__deliv">
+                <Truck size={13} /> {copy.summaryDelivery[lang]}
+              </span>
+              <span dir="ltr">
+                {DELIVERY_FEE_DT} {currency}
+              </span>
+            </div>
+            <div className="order-summary__total">
+              <span>{copy.summaryTotal[lang]}</span>
+              <strong dir="ltr">
+                {total} {currency}
+              </strong>
+            </div>
+          </div>
+        )}
 
         <div className="brief-drawer__actions">
           <a
@@ -122,16 +287,19 @@ export function ProjectBriefDrawer({ open, initialScope, onClose }: ProjectBrief
             rel="noopener noreferrer"
             className="brief-btn brief-btn--primary"
           >
-            <MessageSquare size={17} /> SEND ON WHATSAPP ({TAPGO_CONTACT.phoneDisplay})
+            <MessageSquare size={17} />
+            <span>
+              {copy.whatsappCta[lang]} ({TAPGO_CONTACT.phoneDisplay})
+            </span>
           </a>
 
           <div className="brief-drawer__secondary">
             <a href={TAPGO_CONTACT.telHref} className="brief-btn brief-btn--ghost">
-              <Phone size={16} /> CALL {TAPGO_CONTACT.phoneRaw}
+              <Phone size={15} /> {copy.callBtn[lang]}
             </a>
             <button type="button" className="brief-btn brief-btn--ghost" onClick={handleCopyNumber}>
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              {copied ? 'COPIED 55843441' : 'COPY NUMBER'}
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+              {copied ? copy.copiedBtn[lang] : copy.copyBtn[lang]}
             </button>
             <a
               href={TAPGO_CONTACT.instagramHref}
@@ -139,7 +307,7 @@ export function ProjectBriefDrawer({ open, initialScope, onClose }: ProjectBrief
               rel="noopener noreferrer"
               className="brief-btn brief-btn--ghost"
             >
-              <Instagram size={16} /> {TAPGO_CONTACT.instagramHandle}
+              <Instagram size={15} /> {TAPGO_CONTACT.instagramHandle}
             </a>
           </div>
         </div>

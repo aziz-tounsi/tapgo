@@ -1,17 +1,21 @@
 import { useState, type PointerEvent } from 'react';
-import { TAPGO_CONTACT } from '../data/tapgoContent';
+import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ScotchLink } from './ScotchLink';
 
 interface FooterProps {
-  onOpenBrief: (preset?: string) => void;
+  onOpenBrief: (productId?: string, preset?: string) => void;
   onScrollTop: () => void;
 }
 
 /**
- * /06 Aggressive Direct Contact Footer + Distressed Giant Funky Bird TapGo Wordmark (Page 6 of PDF).
+ * /06 Direct Contact Footer + Giant Spotlight TapGo Wordmark.
  */
 export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
+  const { lang } = useLanguage();
   const [spotX, setSpotX] = useState(50);
+  const copy = SITE_COPY.footer;
+  const nav = SITE_COPY.nav;
 
   const handleSpotlight = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -21,38 +25,47 @@ export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
   return (
     <footer id="contact" className="footer">
       <div className="footer__top">
-        <span className="meta-index">/06</span>
-        <h2 className="meta-label">CONTACT</h2>
-        <span className="meta-kicker">{TAPGO_CONTACT.brand} — {TAPGO_CONTACT.city}</span>
+        <span className="meta-index" dir="ltr">
+          {copy.index}
+        </span>
+        <h2 className="meta-label">{copy.label[lang]}</h2>
+        <span className="meta-kicker">
+          {TAPGO_CONTACT.brand} — {TAPGO_CONTACT.cityRaw[lang]}
+        </span>
       </div>
 
       <div className="footer__headline-row">
-        <span className="footer__row-label">DIRECT LINE</span>
+        <span className="footer__row-label">{copy.directLine[lang]}</span>
         <p className="footer__statement" data-reveal="split">
-          Stop waiting on slow agencies.
+          {copy.statement1[lang]}
           <br />
-          Tell us what you want built.
+          {copy.statement2[lang]}
         </p>
       </div>
 
       <div className="footer__contact-rows">
         <div className="footer__contact-row">
-          <span className="footer__row-label">T:</span>
+          <span className="footer__row-label" dir="ltr">
+            T:
+          </span>
           <div className="footer__contact-value">
-            <ScotchLink href={TAPGO_CONTACT.telHref} className="footer__big-link">
+            <ScotchLink href={TAPGO_CONTACT.telHref} className="footer__big-link" dir="ltr">
               {TAPGO_CONTACT.phoneIntl}
             </ScotchLink>
           </div>
         </div>
 
         <div className="footer__contact-row">
-          <span className="footer__row-label">IG:</span>
+          <span className="footer__row-label" dir="ltr">
+            IG:
+          </span>
           <div className="footer__contact-value">
             <ScotchLink
               href={TAPGO_CONTACT.instagramHref}
               target="_blank"
               rel="noopener noreferrer"
               className="footer__big-link"
+              dir="ltr"
             >
               {TAPGO_CONTACT.instagramHandle}
             </ScotchLink>
@@ -60,10 +73,17 @@ export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
         </div>
 
         <div className="footer__contact-row">
-          <span className="footer__row-label">BRIEF:</span>
+          <span className="footer__row-label" dir="ltr">
+            WA:
+          </span>
           <div className="footer__contact-value">
-            <ScotchLink as="button" accent onClick={() => onOpenBrief('CUSTOM B2B PROJECT')} className="footer__big-link">
-              SEND YOUR TARGET →
+            <ScotchLink
+              as="button"
+              accent
+              onClick={() => onOpenBrief('a5-double')}
+              className="footer__big-link"
+            >
+              {copy.sendTarget[lang]}
             </ScotchLink>
           </div>
         </div>
@@ -78,15 +98,15 @@ export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
             alt="TapGo Smart Solutions"
             className="footer__mark"
           />
-          <p className="footer__city">{TAPGO_CONTACT.city}</p>
+          <p className="footer__city">{TAPGO_CONTACT.cityRaw[lang]}</p>
         </div>
 
         <nav className="footer__col" aria-label="Section links">
-          <ScotchLink href="#hero">INTRO</ScotchLink>
-          <ScotchLink href="#about">THE WEAPON</ScotchLink>
-          <ScotchLink href="#work">CAPABILITIES</ScotchLink>
-          <ScotchLink href="#services">ARSENAL</ScotchLink>
-          <ScotchLink href="#base">SOUSSE HQ</ScotchLink>
+          <ScotchLink href="#products">{nav.products[lang]}</ScotchLink>
+          <ScotchLink href="#work">{nav.work[lang]}</ScotchLink>
+          <ScotchLink href="#delivery">{nav.delivery[lang]}</ScotchLink>
+          <ScotchLink href="#demo">{nav.demo[lang]}</ScotchLink>
+          <ScotchLink href="#services">{nav.services[lang]}</ScotchLink>
         </nav>
 
         <div className="footer__col">
@@ -105,20 +125,15 @@ export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
             WHATSAPP ({TAPGO_CONTACT.phoneDisplay})
           </ScotchLink>
           <ScotchLink href={TAPGO_CONTACT.telHref}>
-            CALL DIRECT ({TAPGO_CONTACT.phoneRaw})
+            {SITE_COPY.hero.telLabel[lang]} ({TAPGO_CONTACT.phoneRaw})
           </ScotchLink>
-          <ScotchLink as="button" onClick={() => onOpenBrief('ANYTHING ELSE')}>
-            CUSTOM BRIEF
+          <ScotchLink as="button" onClick={() => onOpenBrief('custom-bundle')}>
+            {nav.order[lang]}
           </ScotchLink>
         </div>
       </div>
 
-      {/* Massive Edge-to-Edge Distressed Funky Bird TapGo Wordmark Spotlight (homage to PDF Page 6) */}
-      <div
-        className="footer__titan-wrap"
-        onPointerMove={handleSpotlight}
-        aria-hidden="true"
-      >
+      <div className="footer__titan-wrap" onPointerMove={handleSpotlight} aria-hidden="true">
         <div
           className="footer__titan-mask"
           style={{
@@ -128,11 +143,11 @@ export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
       </div>
 
       <div className="footer__credits">
-        <span>TAPGO SMART SOLUTIONS</span>
-        <span>SOUSSE, TUNISIA — {TAPGO_CONTACT.phoneDisplay}</span>
-        <span>©TAPGO 2026</span>
+        <span>{copy.creditsBrand[lang]}</span>
+        <span>{copy.creditsCity[lang]}</span>
+        <span dir="ltr">©TAPGO 2026</span>
         <ScotchLink as="button" onClick={onScrollTop}>
-          BACK TO TOP ↑
+          {copy.backTop[lang]}
         </ScotchLink>
       </div>
     </footer>

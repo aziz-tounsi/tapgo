@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Wifi, X, ArrowUpRight, Zap } from 'lucide-react';
-import { NFC_SIM_MODES, TAPGO_CONTACT } from '../data/tapgoContent';
+import { Wifi, X, ArrowUpRight, ArrowUpLeft, Zap } from 'lucide-react';
+import { SITE_COPY, TAPGO_CONTACT } from '../data/tapgoContent';
+import { useLanguage } from '../i18n/LanguageContext';
 import { ScotchLink } from './ScotchLink';
 
 interface InteractiveSimModalProps {
   open: boolean;
   onClose: () => void;
-  onOpenBrief: (preset: string) => void;
+  onOpenBrief: (productId?: string, preset?: string) => void;
 }
 
-/**
- * Interactive TapGo NFC + Digital Execution Simulator modal (replaces static video dialog).
- * Demonstrates how physical hardware triggers any custom digital B2B experience in 0.3s.
- */
 export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveSimModalProps) {
+  const { lang, dir } = useLanguage();
   const [modeIdx, setModeIdx] = useState(0);
   const [tapped, setTapped] = useState(false);
+
+  const copy = SITE_COPY.sim;
+  const modes = copy.modes;
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +29,8 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
 
   if (!open) return null;
 
-  const mode = NFC_SIM_MODES[modeIdx];
+  const mode = modes[modeIdx];
+  const ArrowIcon = dir === 'rtl' ? ArrowUpLeft : ArrowUpRight;
 
   const handleTap = () => {
     setTapped(false);
@@ -36,20 +38,31 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="TapGo Live NFC Simulator">
-      <div className="sim-modal">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={copy.title[lang]}
+      onClick={onClose}
+    >
+      <div className="sim-modal" onClick={(e) => e.stopPropagation()}>
         <header className="sim-modal__head">
           <div>
-            <span className="meta-index">LIVE DEMO // 0.3s HANDSHAKE</span>
-            <h3 className="sim-modal__title">TEST THE TAP</h3>
+            <span className="meta-index">{copy.badge[lang]}</span>
+            <h3 className="sim-modal__title">{copy.title[lang]}</h3>
           </div>
-          <button type="button" className="sim-modal__close" onClick={onClose} aria-label="Close demo">
+          <button
+            type="button"
+            className="sim-modal__close"
+            onClick={onClose}
+            aria-label={SITE_COPY.work.closeModal[lang]}
+          >
             <X size={20} />
           </button>
         </header>
 
         <div className="sim-modal__modes" role="tablist">
-          {NFC_SIM_MODES.map((m, idx) => (
+          {modes.map((m, idx) => (
             <button
               key={m.id}
               type="button"
@@ -61,15 +74,18 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
                 handleTap();
               }}
             >
-              <span>{m.label}</span>
-              <small>{m.industryHint}</small>
+              <span>{m.label[lang]}</span>
+              <small>{m.industryHint[lang]}</small>
             </button>
           ))}
         </div>
 
         <div className="sim-modal__grid">
-          {/* Physical Card Tap Zone */}
-          <button type="button" className={`sim-card ${tapped ? 'is-tapped' : ''}`} onClick={handleTap}>
+          <button
+            type="button"
+            className={`sim-card ${tapped ? 'is-tapped' : ''}`}
+            onClick={handleTap}
+          >
             <div className="sim-card__pulse" aria-hidden="true" />
             <div className="sim-card__top">
               <img src="/assets/logo-wordmark-pink.png" alt="TapGo" className="sim-card__logo" />
@@ -77,21 +93,22 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
             </div>
             <div className="sim-card__bottom">
               <span className="sim-card__hint">
-                <Zap size={14} /> CLICK CARD TO SIMULATE NFC TAP
+                <Zap size={14} /> {copy.tapPrompt[lang]}
               </span>
-              <span className="sim-card__chip">SOUSSE // +216 {TAPGO_CONTACT.phoneDisplay}</span>
+              <span className="sim-card__chip" dir="ltr">
+                SOUSSE // {TAPGO_CONTACT.phoneIntl}
+              </span>
             </div>
           </button>
 
-          {/* Instant Digital Payload */}
           <div className="sim-output">
             <div className="sim-output__top">
-              <span className="sim-output__badge">{mode.metric}</span>
-              <span className="sim-output__action">{mode.actionLabel}</span>
+              <span className="sim-output__badge">{mode.metric[lang]}</span>
+              <span className="sim-output__action">{mode.actionLabel[lang]}</span>
             </div>
-            <h4 className="sim-output__headline">{mode.headline}</h4>
+            <h4 className="sim-output__headline">{mode.headline[lang]}</h4>
             <ul className="sim-output__list">
-              {mode.payload.map((line) => (
+              {mode.payload[lang].map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -100,11 +117,17 @@ export function InteractiveSimModal({ open, onClose, onOpenBrief }: InteractiveS
                 as="button"
                 accent
                 onClick={() => {
+                  const targetProd =
+                    mode.id === 'keychain'
+                      ? 'keychain'
+                      : mode.id === 'social'
+                      ? 'social-stand'
+                      : 'google-stand';
                   onClose();
-                  onOpenBrief(mode.label);
+                  onOpenBrief(targetProd, mode.label[lang]);
                 }}
               >
-                DEPLOY THIS FOR MY BUSINESS <ArrowUpRight size={16} />
+                {copy.deployBtn[lang]} <ArrowIcon size={16} />
               </ScotchLink>
             </div>
           </div>

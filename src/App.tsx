@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { useLanguage } from './i18n/LanguageContext';
 import { SvgFilters } from './components/SvgFilters';
 import { Preloader } from './components/Preloader';
+import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { DeliveryBanner } from './components/DeliveryBanner';
+import { ProductsCatalog } from './components/ProductsCatalog';
+import { ClientWorkGallery } from './components/ClientWorkGallery';
 import { ManifestoAndReel } from './components/ManifestoAndReel';
-import { FocusAndScope } from './components/FocusAndScope';
-import { SolutionSlabs } from './components/SolutionSlabs';
 import { ServicesStack } from './components/ServicesStack';
 import { BaseOperations } from './components/BaseOperations';
 import { Footer } from './components/Footer';
@@ -17,11 +20,17 @@ import { ProjectBriefDrawer } from './components/ProjectBriefDrawer';
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
+  const { lang } = useLanguage();
   const [preloaderMounted, setPreloaderMounted] = useState(true);
   const [heroReady, setHeroReady] = useState(false);
   const [simOpen, setSimOpen] = useState(false);
-  const [briefState, setBriefState] = useState<{ open: boolean; preset: string }>({
+  const [orderState, setOrderState] = useState<{
+    open: boolean;
+    productId: string;
+    preset: string;
+  }>({
     open: false,
+    productId: 'a5-double',
     preset: '',
   });
   const lenisRef = useRef<Lenis | null>(null);
@@ -29,7 +38,7 @@ export function App() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -54,57 +63,16 @@ export function App() {
     if (!heroReady || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Reveal editorial blocks
       gsap.utils.toArray<HTMLElement>('[data-reveal="split"]').forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 34, opacity: 0 },
+          { y: 28, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.72,
             ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 86%',
-              once: true,
-            },
-          }
-        );
-      });
-
-      // Reveal giant Funky Bird titles in showcase slabs
-      gsap.utils.toArray<HTMLElement>('[data-reveal="slab-title"]').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 55, opacity: 0, skewY: 2 },
-          {
-            y: 0,
-            opacity: 1,
-            skewY: 0,
-            duration: 0.9,
-            ease: 'power4.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 84%',
-              once: true,
-            },
-          }
-        );
-      });
-
-      // 3D perspective tilt-up reveal for giant /04 Services Stack words
-      gsap.utils.toArray<HTMLElement>('[data-reveal="service-word"]').forEach((el, idx) => {
-        gsap.fromTo(
-          el,
-          { rotateX: 55, y: 40, opacity: 0, transformOrigin: '50% 100%' },
-          {
-            rotateX: 0,
-            y: 0,
-            opacity: 1,
-            duration: 0.78,
-            delay: idx * 0.05,
-            ease: 'power3.out',
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
               start: 'top 90%',
@@ -114,38 +82,64 @@ export function App() {
         );
       });
 
-      // Subtle parallax + horizontal slit drift inside full-bleed slabs
-      gsap.utils.toArray<HTMLElement>('.slab').forEach((slab) => {
-        const bottomHalf = slab.querySelector('.slab__media-half--bottom');
-        if (bottomHalf) {
-          gsap.fromTo(
-            bottomHalf,
-            { xPercent: -1.4 },
-            {
-              xPercent: 1.4,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: slab,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            }
-          );
-        }
+      gsap.utils.toArray<HTMLElement>('[data-reveal="bounce-card"]').forEach((el, idx) => {
+        gsap.fromTo(
+          el,
+          { y: 36, scale: 0.94, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.75,
+            delay: (idx % 4) * 0.06,
+            ease: 'back.out(1.45)',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 92%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-reveal="service-word"]').forEach((el, idx) => {
+        gsap.fromTo(
+          el,
+          { rotateX: 45, y: 34, opacity: 0, transformOrigin: '50% 100%' },
+          {
+            rotateX: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            delay: idx * 0.04,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 92%',
+              once: true,
+            },
+          }
+        );
       });
     }, rootRef);
 
     return () => ctx.revert();
   }, [heroReady]);
 
-  const openBrief = (preset = 'GENERAL B2B BUILD') => {
-    setBriefState({ open: true, preset });
+  useEffect(() => {
+    const id = window.setTimeout(() => ScrollTrigger.refresh(), 60);
+    return () => window.clearTimeout(id);
+  }, [lang]);
+
+  const openOrder = (productId = 'a5-double', preset = '') => {
+    setOrderState({ open: true, productId, preset });
   };
 
   const scrollTop = () => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.3 });
+      lenisRef.current.scrollTo(0, { duration: 1.1 });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -161,26 +155,30 @@ export function App() {
         />
       )}
 
+      <Navbar onOpenOrder={openOrder} />
+
       <main className="main-flow">
-        <Hero ready={heroReady} onOpenBrief={openBrief} />
+        <Hero ready={heroReady} onOpenOrder={openOrder} />
+        <DeliveryBanner />
+        <ProductsCatalog onOrderProduct={openOrder} />
+        <ClientWorkGallery onOrderSimilar={openOrder} />
         <ManifestoAndReel onOpenSim={() => setSimOpen(true)} />
-        <FocusAndScope />
-        <SolutionSlabs onOpenBrief={openBrief} />
-        <ServicesStack onOpenBrief={openBrief} />
+        <ServicesStack onOpenBrief={openOrder} />
         <BaseOperations />
-        <Footer onOpenBrief={openBrief} onScrollTop={scrollTop} />
+        <Footer onOpenBrief={openOrder} onScrollTop={scrollTop} />
       </main>
 
       <InteractiveSimModal
         open={simOpen}
         onClose={() => setSimOpen(false)}
-        onOpenBrief={openBrief}
+        onOpenBrief={openOrder}
       />
 
       <ProjectBriefDrawer
-        open={briefState.open}
-        initialScope={briefState.preset}
-        onClose={() => setBriefState((prev) => ({ ...prev, open: false }))}
+        open={orderState.open}
+        initialProductId={orderState.productId}
+        initialPreset={orderState.preset}
+        onClose={() => setOrderState((prev) => ({ ...prev, open: false }))}
       />
     </div>
   );

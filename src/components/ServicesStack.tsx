@@ -1,17 +1,19 @@
 import { useState, type PointerEvent } from 'react';
-import { SERVICES_WORDS } from '../data/tapgoContent';
+import { SITE_COPY } from '../data/tapgoContent';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ServicesStackProps {
-  onOpenBrief: (preset?: string) => void;
+  onOpenBrief: (productId?: string, preset?: string) => void;
 }
 
 /**
- * /04 Giant Stacked Services Typography (Pages 4-5 of PDF)
- * Features pointer-tracked halftone radial burst behind Funky Bird stacked titles.
+ * /05 Giant Stacked Services Typography with pointer-tracked halftone radial halo.
  */
 export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
+  const { lang } = useLanguage();
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [spot, setSpot] = useState({ x: 50, y: 50 });
+  const copy = SITE_COPY.services;
 
   const handleMove = (e: PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -27,7 +29,6 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
       onPointerMove={handleMove}
       onPointerLeave={() => setActiveIdx(null)}
     >
-      {/* Animated halftone radial burst behind stacked giant titles */}
       <div
         className="services__halo"
         aria-hidden="true"
@@ -38,17 +39,17 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
       <div className="services__halftone-dots" aria-hidden="true" />
 
       <div className="services__top">
-        <h2 className="meta-label">CAPABILITIES</h2>
-        <p className="meta-kicker">Pick one weapon or deploy the entire arsenal.</p>
-        <span className="meta-index">/04</span>
+        <span className="meta-index">{copy.indicator}</span>
+        <h2 className="meta-label">{copy.label[lang]}</h2>
+        <p className="meta-kicker">{copy.kicker[lang]}</p>
       </div>
 
       <ul className="services__list">
-        {SERVICES_WORDS.map((item, idx) => {
+        {copy.words.map((item, idx) => {
           const isActive = activeIdx === idx;
           return (
             <li
-              key={item.word}
+              key={idx}
               className={`services__item ${isActive ? 'is-active' : ''} ${
                 activeIdx !== null && !isActive ? 'is-dimmed' : ''
               }`}
@@ -58,12 +59,12 @@ export function ServicesStack({ onOpenBrief }: ServicesStackProps) {
               <button
                 type="button"
                 className="services__btn"
-                onClick={() => onOpenBrief(item.word)}
+                onClick={() => onOpenBrief('custom-bundle', item.word[lang])}
                 data-reveal="service-word"
               >
-                <span className="services__word">{item.word}</span>
+                <span className="services__word">{item.word[lang]}</span>
               </button>
-              <span className="services__sub">{item.sub}</span>
+              <span className="services__sub">{item.sub[lang]}</span>
             </li>
           );
         })}

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { SITE_COPY } from '../data/tapgoContent';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PreloaderProps {
   onRevealStart?: () => void;
@@ -6,21 +8,21 @@ interface PreloaderProps {
 }
 
 /**
- * Full-screen tabular counter curtain (0 -> 100) before revealing the Hero.
+ * Fast tabular counter curtain (000 -> 100) before revealing the Hero.
  */
 export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
+  const { lang } = useLanguage();
   const [count, setCount] = useState(0);
   const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
     let frameId = 0;
     const start = performance.now();
-    const duration = 900;
+    const duration = 620;
 
     const tick = (now: number) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / duration);
-      // Fast aggressive ease-out curve
       const eased = 1 - Math.pow(1 - t, 3);
       const next = Math.round(eased * 100);
       setCount(next);
@@ -31,8 +33,8 @@ export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
         setTimeout(() => {
           setExiting(true);
           onRevealStart?.();
-          setTimeout(onDone, 520);
-        }, 120);
+          setTimeout(onDone, 440);
+        }, 80);
       }
     };
 
@@ -46,9 +48,11 @@ export function Preloader({ onRevealStart, onDone }: PreloaderProps) {
         <div className="preloader__fill" style={{ transform: `scaleX(${count / 100})` }} />
       </div>
       <div className="preloader__center">
-        <span className="preloader__tag">TAPGO // SOUSSE</span>
-        <span className="preloader__count">{String(count).padStart(3, '0')}</span>
-        <span className="preloader__sub">LOADING WEAPONS</span>
+        <span className="preloader__tag">{SITE_COPY.preloader.tag[lang]}</span>
+        <span className="preloader__count" dir="ltr">
+          {String(count).padStart(3, '0')}
+        </span>
+        <span className="preloader__sub">{SITE_COPY.preloader.sub[lang]}</span>
       </div>
     </div>
   );
