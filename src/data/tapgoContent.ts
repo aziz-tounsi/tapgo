@@ -450,6 +450,12 @@ export const SITE_COPY = {
       ar: 'سوسة • 55 843 441 • توصيل 8 د.ت',
       fr: 'SOUSSE • 55 843 441 • 8 DT',
     },
+    devLabel: {
+      ar: 'تطوير',
+      fr: 'DEV BY',
+    },
+    devDomain: 'aziztounsi.me',
+    devUrl: 'https://aziztounsi.me',
     backTop: { ar: 'فوق ↑', fr: 'HAUT ↑' },
   },
   drawer: {

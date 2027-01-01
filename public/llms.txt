@@ -1,0 +1,32 @@
+# TapGo — Smart B2B NFC & Digital Solutions (Sousse, Tunisia)
+
+> TapGo (`@tapgotn`) engineers custom NFC smart stands, portable NFC keychains, visual brand identity, custom websites, digital menus, and WhatsApp business automation in Sousse, Tunisia — delivering across all 24 Tunisian governorates in 24–48h with Cash on Delivery.
+
+## Quick Business Facts
+- **Brand Name**: TapGo (Smart Solutions)
+- **Headquarters**: Sousse, Tunisia (serving all 24 governorates across Tunisia)
+- **Phone / WhatsApp**: +216 55 843 441 (`55 843 441`)
+- **Instagram**: https://www.instagram.com/tapgotn/ (`@tapgotn`)
+- **Website**: https://tapgo-pi.vercel.app/
+- **Languages**: Tunisian Arabic (`?lang=ar`) & French (`?lang=fr`)
+- **Developer**: Aziz Tounsi — https://aziztounsi.me
+- **Payment Method**: Cash on Delivery (عند الاستلام / Paiement à la réception)
+- **Delivery**: 8 DT flat across all Tunisia (24–48h) — FREE delivery from 59 DT+
+
+## Product Catalog & Pricing (TND / DT)
+- **Grand Support A5 (`ستاند A5 مخصّص`) — 59 DT**: Double NFC + Dual QR display with 100% custom brand artwork and logo. Automatically includes FREE Tunisia delivery.
+- **Support NFC Google (`ستاند Google NFC`) — 39 DT**: Most chosen compact counter stand. One tap (0.3s, iPhone & Android, no app) opens the business's 5-star Google Review form directly.
+- **Support NFC Social (`ستاند سوشيال NFC`) — 39 DT**: Dedicated compact NFC stand turning counter walk-ins into Instagram, TikTok, or Facebook followers.
+- **DUO Pack Google + Social (`زوج ستاندات`) — 69 DT (instead of 78 DT)**: Both compact stands together; saves 9 DT and unlocks FREE delivery.
+- **Porte-clés NFC (`ميدالية NFC`) — 29 DT**: Portable NFC keychain with a rewritable dynamic link for sharing profiles or WhatsApp anywhere.
+
+## B2B Digital Services
+- **NFC Hardware**: Custom stands & smart keychains from 29 DT.
+- **Design & Logo**: Visual brand identity, packaging, and print assets.
+- **Websites & Digital Menus**: Fast animated business sites and QR/NFC digital menus.
+- **WhatsApp Automation & Systems**: Direct booking flows and customer ordering systems wired to WhatsApp.
+
+## Extended Context
+- [Full Knowledge Base & FAQ](https://tapgo-pi.vercel.app/llms-full.txt)
+- [Arabic Landing Page](https://tapgo-pi.vercel.app/?lang=ar)
+- [French Landing Page](https://tapgo-pi.vercel.app/?lang=fr)

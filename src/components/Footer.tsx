@@ -63,6 +63,18 @@ export function Footer({ onOpenBrief, onScrollTop }: FooterProps) {
         <span>
           <BidiText text={copy.summary[lang]} />
         </span>
+        <span className="footer__dev">
+          <span>{copy.devLabel[lang]}</span>
+          <ScotchLink
+            href={copy.devUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            accent
+            className="footer__dev-link"
+          >
+            <span dir="ltr">{copy.devDomain}</span>
+          </ScotchLink>
+        </span>
         <ScotchLink as="button" onClick={onScrollTop}>
           <BidiText text={copy.backTop[lang]} />
         </ScotchLink>

@@ -1796,13 +1796,26 @@ p {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--s-2);
+  gap: var(--s-2) var(--s-3);
   padding-top: var(--s-3);
   border-top: 1px solid var(--mist-12);
   font-family: var(--font-mono);
   font-size: var(--t-micro);
   font-weight: 700;
   color: var(--mist-65);
+}
+
+.footer__dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--mist-65);
+}
+
+.footer__dev-link {
+  color: var(--mist);
+  text-transform: lowercase;
+  letter-spacing: 0.03em;
 }
 
 @media (min-width: 1024px) {

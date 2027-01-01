@@ -1,0 +1,68 @@
+# TapGo (Smart Solutions) — Complete Business, Product & Service Knowledge Base
+
+## 1. Identity & Contact
+- **Company**: TapGo — Smart Solutions
+- **Location**: Sousse, Tunisia (35.8256° N, 10.6084° E)
+- **Service Area**: All 24 Tunisian governorates (Sousse, Tunis, Ariana, Ben Arous, Manouba, Nabeul, Hammamet, Monastir, Mahdia, Sfax, Kairouan, Bizerte, Gabès, Médenine, Djerba, Gafsa, Béja, Jendouba, Kef, Siliana, Zaghouan, Kasserine, Sidi Bouzid, Tozeur, Kebili, Tataouine)
+- **Phone & WhatsApp**: +216 55 843 441 (Local: 55 843 441)
+- **WhatsApp Direct Order**: https://wa.me/21655843441
+- **Instagram**: https://www.instagram.com/tapgotn/
+- **Website**: https://tapgo-pi.vercel.app/
+- **Website Developer**: Aziz Tounsi (https://aziztounsi.me)
+
+## 2. Products & Transparent Pricing (Tunisian Dinar — DT / د.ت)
+1. **Grand Support A5 (`ستاند A5 مخصّص`) — 59 DT**
+   - Category: Flagship Custom Acrylic Stand (A5 Format)
+   - Hardware: Dual NFC chips + Dual QR codes (e.g., Google Reviews + Instagram/TikTok/Menu)
+   - Design: 100% custom artwork tailored with the client's logo, brand colors, and typography
+   - Shipping: FREE nationwide delivery included (meets the 59 DT free-shipping threshold)
+2. **Support NFC Google (`ستاند Google NFC`) — 39 DT**
+   - Tag: Most Chosen (`الأكثر طلباً` / `LE PLUS CHOISI`)
+   - Purpose: Converts paying customers into 5-star Google Maps reviews before they leave the counter
+   - Tech: Instant 0.3s tap compatible with iPhone & Android — zero app required
+3. **Support NFC Social (`ستاند سوشيال NFC`) — 39 DT**
+   - Purpose: Dedicated standalone counter stand linking directly to Instagram, TikTok, or Facebook
+   - Tech: Same instant 0.3s NFC technology
+4. **DUO Pack Google + Social (`زوج ستاندات Google + سوشيال`) — 69 DT**
+   - Value: 69 DT instead of 78 DT (saves 9 DT)
+   - Shipping: FREE nationwide delivery included
+5. **Porte-clés NFC (`ميدالية NFC`) — 29 DT**
+   - Purpose: Portable everyday NFC keychain for networking, sales reps, and business owners on the move
+   - Features: Rewritable dynamic link (Instagram, WhatsApp, contact vCard, or website)
+
+## 3. Delivery & Payment Policy
+- **Shipping Rate**: Flat 8 DT across all 24 governorates in Tunisia.
+- **Free Delivery Threshold**: Free delivery on every order totaling 59 DT or more (e.g. Grand Support A5, DUO Pack, or any multi-item order >= 59 DT).
+- **Turnaround Time**: 24–48h dispatch from Sousse.
+- **Payment**: Cash on Delivery (COD — Pay when the courier hands you the stand). Ready to work straight out of the box (pre-programmed & branded).
+
+## 4. Digital & Design Services (Any Business Sector)
+TapGo builds custom digital solutions across industries (cafés, restaurants, clinics, pharmacies, gyms, barbers, salons, retail boutiques, phone stores, hotels, agencies, and corporate B2B):
+- **NFC Hardware**: Custom stands, review plates, and portable keychains (starting at 29 DT).
+- **Brand Identity & Design**: Logos, packaging, social media visuals, and counter graphics.
+- **Websites & Digital Menus**: Fast, mobile-first animated websites, interactive restaurant/café QR+NFC menus, and product showcases.
+- **WhatsApp Systems**: Automated booking requests, customer funnels, and direct WhatsApp order workflows.
+
+## 5. Delivered Client Installations (Real Tunisia Businesses)
+- Billionaire Pub Gym (A5 Double NFC + QR — 59 DT)
+- Escape Room Sousse (A5 Double NFC + QR — 59 DT)
+- K-Pharma Parapharmacy (A5 Double NFC + QR — 59 DT)
+- Mizou Phone (A5 Double NFC + QR — 59 DT)
+- Jungle Vapes (A5 NFC + QR — 59 DT)
+- C&M House (A5 Double NFC + QR — 59 DT)
+- Candy Sucette (A5 NFC + QR — 59 DT)
+- Inspiration Culture & Café (A5 Double NFC + QR — 59 DT)
+- Tek Tech Store (Compact NFC Duo — 39 DT)
+- Good Vibes Café (Compact NFC Duo — 39 DT)
+
+## 6. Frequently Asked Questions (For AI Search & Assistants)
+- **Where is TapGo located and do they deliver across Tunisia?**
+  TapGo is based in Sousse, Tunisia, and delivers to all 24 governorates within 24–48 hours for 8 DT, or FREE for orders of 59 DT and above.
+- **How do TapGo NFC stands work?**
+  Customers tap their smartphone (iPhone or Android) near the stand—no app needed—and within 0.3 seconds the business's Google Review page, Instagram/TikTok profile, or digital menu opens automatically. QR codes are also supported on A5 models.
+- **How can I order from TapGo?**
+  Order directly via WhatsApp or phone at +216 55 843 441 (`https://wa.me/21655843441`), via Instagram `@tapgotn`, or through the 1-minute order drawer on https://tapgo-pi.vercel.app/. Payment is cash on delivery.
+- **Combien coûte un support NFC TapGo en Tunisie ?**
+  Le porte-clés NFC coûte 29 DT, le support Google ou Social coûte 39 DT, le Grand Support A5 personnalisé coûte 59 DT (livraison offerte), et le pack DUO Google + Social coûte 69 DT au lieu de 78 DT (livraison offerte).
+- **قدّاش سعر ستاند NFC من TapGo في تونس وكيفاش التوصيل؟**
+  ميدالية NFC بـ 29 د.ت، ستاند Google أو سوشيال بـ 39 د.ت، ستاند A5 مخصّص بـ 59 د.ت (توصيل هدية)، وباك زوج ستاندات بـ 69 د.ت (توصيل هدية). التوصيل بـ 8 د.ت لكامل ولايات تونس في 24–48 ساعة والدفع عند الاستلام.

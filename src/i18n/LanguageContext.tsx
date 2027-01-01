@@ -37,8 +37,13 @@ const LanguageContext = createContext<LanguageContextValue>({
 });
 
 const DOC_TITLES: Record<Lang, string> = {
-  ar: 'TAPGO | ستاند NFC يجيبلك تقييمات 5 نجوم — سوسة',
+  ar: 'TAPGO | ستاند NFC يجيبلك تقييمات 5 نجوم — سوسة، تونس',
   fr: 'TAPGO | Le support NFC qui vous donne des avis 5 étoiles — Sousse',
+};
+
+const DOC_DESCRIPTIONS: Record<Lang, string> = {
+  ar: 'TapGo سوسة — ستاندات NFC لتقييمات Google والسوشيال ميديا (39 د.ت)، ستاند A5 مخصّص (59 د.ت)، باك DUO (69 د.ت)، ميدالية NFC (29 د.ت)، تصميم ومواقع. توصيل 8 د.ت لكامل تونس — هدية من 59 د.ت+.',
+  fr: 'TapGo Sousse — Supports NFC Google & Social (39 DT), Grand Support A5 (59 DT), Pack DUO (69 DT), Porte-clés NFC (29 DT), Design & Web. Livraison 8 DT toute la Tunisie — offerte dès 59 DT.',
 };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -49,6 +54,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
     document.title = DOC_TITLES[lang];
+
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', DOC_DESCRIPTIONS[lang]);
+
+    const ogLocaleEl = document.querySelector('meta[property="og:locale"]');
+    if (ogLocaleEl) ogLocaleEl.setAttribute('content', lang === 'ar' ? 'ar_TN' : 'fr_TN');
+
     try {
       window.localStorage.setItem(STORAGE_KEY, lang);
     } catch {

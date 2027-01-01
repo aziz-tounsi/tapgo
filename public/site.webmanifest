@@ -1,0 +1,16 @@
+{
+  "name": "TAPGO — Smart Solutions",
+  "short_name": "TAPGO",
+  "description": "Supports NFC Google & Social, Porte-clés NFC, Design & Web — Sousse, Tunisie.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/assets/logo-wordmark-pink.png",
+      "sizes": "512x192",
+      "type": "image/png"
+    }
+  ]
+}
